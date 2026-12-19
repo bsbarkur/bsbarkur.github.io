@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practical RL Environments on M4 64GB Mac · Living Course Notes</title>
+<meta name="description" content="Living course notes and diagrams for building local RL environments to train small language models (1.5B–7B) on Apple Silicon unified memory.">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #5b5b55;
+    --rule: #e6e3d9;
+    --link: #0969da;
+    --accent: #145e58;
+    --accent-soft: #e8f3f1;
+    --warn: #9b3d2a;
+    --warn-soft: #fbf0ed;
+    --gold-bg: #fbf6e4;
+    --gold-bar: #c8a93a;
+    --code-bg: #1e2030;
+    --code-ink: #c8d3f5;
+    --inline-bg: #f3f0e7;
+    --indigo: #3a3d8a;
+    --indigo-soft: #eef0fa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .nav { border-bottom: 1px solid var(--rule); background: var(--bg); position: sticky; top: 0; z-index: 20; }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .nav .home {
+    font: 600 16px/1 Charter, "Iowan Old Style", Georgia, serif;
+    color: var(--ink);
+  }
+  .nav .home .kn { color: var(--muted); margin-left: 6px; font-weight: 500; }
+  .nav .links { display: flex; gap: 16px; font: 500 13px/1 -apple-system, sans-serif; flex-wrap: wrap; }
+  .nav .links a { color: var(--muted); }
+  .nav .links a:hover, .nav .links a.active { color: var(--ink); text-decoration: none; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 44px 24px 72px; }
+
+  .eyebrow {
+    font: 600 11px/1 -apple-system, sans-serif;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+  }
+  h1 {
+    font: 600 38px/1.15 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.015em; margin: 0 0 14px;
+  }
+  .subtitle { font-size: 18px; line-height: 1.55; color: #3a3a33; max-width: 720px; margin: 0 0 18px; }
+  .meta { font-size: 13px; color: var(--muted); margin: 0 0 28px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-block; font: 600 11px/1 -apple-system, sans-serif;
+    padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+  .pill.gold { background: var(--gold-bg); color: #7a6318; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.muted { background: #eceae2; color: var(--muted); }
+
+  .toc {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 16px 20px; margin: 0 0 40px;
+  }
+  .toc-title {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
+  }
+  .toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 18px; font-size: 14.5px;
+  }
+  .toc-grid a { color: var(--ink); border-bottom: 1px dotted var(--rule); padding-bottom: 2px; }
+  .toc-grid a:hover { color: var(--accent); text-decoration: none; border-bottom-color: var(--accent); }
+
+  section { margin: 48px 0; scroll-margin-top: 72px; }
+  h2 {
+    font: 600 26px/1.25 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.01em; margin: 0 0 12px; padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+  section:first-of-type h2 { border-top: 0; padding-top: 0; }
+  h3 { font: 600 19px/1.3 Charter, "Iowan Old Style", Georgia, serif; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; max-width: 760px; }
+
+  .callout {
+    background: var(--gold-bg); border-left: 3px solid var(--gold-bar);
+    padding: 14px 18px; border-radius: 4px; margin: 20px 0; max-width: 760px;
+    font-size: 15px; line-height: 1.6; color: #3d3514;
+  }
+  .callout strong { color: #241f0a; }
+  .callout.teal { background: var(--accent-soft); border-left-color: var(--accent); color: #123b37; }
+  .callout.teal strong { color: #0c2b28; }
+
+  .skill-list { display: grid; gap: 10px; margin: 18px 0 24px; }
+  .skill-row {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 12px 16px; display: grid; grid-template-columns: 1fr 180px 80px; gap: 14px; align-items: center;
+  }
+  .skill-name { font-weight: 600; font-size: 15px; }
+  .skill-status { font-size: 12.5px; color: var(--muted); }
+  .bar-track { height: 8px; background: #eae7de; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .bar-fill.active { background: var(--gold-bar); }
+  .skill-score { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; color: var(--ink); }
+
+  .session-log {
+    list-style: none; padding: 0; margin: 18px 0;
+    border: 1px solid var(--rule); border-radius: 8px; background: var(--card); overflow: hidden;
+  }
+  .session-log li {
+    padding: 12px 16px; border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: space-between; gap: 14px; align-items: baseline; flex-wrap: wrap;
+    font-size: 14.5px;
+  }
+  .session-log li:last-child { border-bottom: 0; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 18px 0 22px;
+    font-size: 14.5px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+  }
+  th, td { border-bottom: 1px solid var(--rule); padding: 10px 12px; text-align: left; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: #f3f0e7; font: 600 12px/1.3 -apple-system, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #404038; }
+  .table-scroll { overflow-x: auto; }
+
+  .diagram-card {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 20px; margin: 20px 0 24px;
+  }
+  .diagram-caption {
+    font-size: 13px; color: var(--muted); margin: 10px 0 0; line-height: 1.45;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+  .mini-card {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 16px;
+  }
+  .mini-card .k {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 6px;
+  }
+  .mini-card p { font-size: 14.5px; margin: 0; }
+
+  code {
+    background: var(--inline-bg); padding: 2px 5px; border-radius: 3px;
+    font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #7c264e;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink); padding: 16px 18px;
+    border-radius: 8px; overflow-x: auto; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin: 16px 0; border-left: 4px solid #c792ea;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 18px 0; }
+  .signal {
+    background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--accent);
+    border-radius: 8px; padding: 16px;
+  }
+  .signal.warn { border-top-color: var(--warn); }
+  .signal.gold { border-top-color: var(--gold-bar); }
+  .signal.indigo { border-top-color: var(--indigo); }
+  .signal .num {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+  .signal h4 { font: 600 16px/1.3 Charter, Georgia, serif; margin: 0 0 6px; }
+  .signal p { font-size: 14px; margin: 0; color: #35352e; }
+
+  footer {
+    margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule);
+    font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    h1 { font-size: 30px; }
+    .skill-row { grid-template-columns: 1fr 70px; }
+    .bar-track { grid-column: 1 / -1; order: 3; }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="home" href="/">Bharat<span class="kn">ಭರತ್</span></a>
+      <div class="links">
+        <a href="/about.html">About</a>
+        <a href="/archive.html" class="active">Blog</a>
+        <a href="/chintane/">Chintane</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <p class="eyebrow">Living Course Notes · M4 64GB Mac</p>
+    <h1>Practical RL Environments on Apple Silicon</h1>
+    <p class="subtitle">Simplified notes and diagrams for building local reinforcement learning environments to train small language models (1.5B to 7B) on 64 GB unified memory.</p>
+    <div class="meta">
+      <span class="pill">Updated Dec 19, 2026</span>
+      <span class="pill gold">Module 1 Live</span>
+      <span><a href="/building-an-rl-course-on-apple-silicon/">← Read the companion blog post</a></span>
+    </div>
+
+    <div class="toc">
+      <p class="toc-title">On this page</p>
+      <div class="toc-grid">
+        <a href="#progress">1. Course roadmap</a>
+        <a href="#sft-vs-rl">2. Loop 1: SFT vs RL &amp; cold-start rule</a>
+        <a href="#use-cases">3. Use cases we'll practice locally</a>
+        <a href="#episode">4. Anatomy of a multi-turn RL episode</a>
+        <a href="#sqlite-case">5. Case study: SQLite reward hacking</a>
+        <a href="#isolation">6. Environment isolation &amp; anti-hacking</a>
+        <a href="#grpo">7. How GRPO scores a group of attempts</a>
+        <a href="#memory">8. M4 64GB unified memory budget</a>
+        <a href="#debugging">9. Evaluation &amp; debugging playbook</a>
+      </div>
+    </div>
+
+    <section id="progress">
+      <h2>1. Course roadmap</h2>
+      <p>The course covers seven practical areas for building local RL environments on Apple Silicon. Each module is added as we work through it, starting with problem framing and knowing when RL beats supervised fine-tuning.</p>
+
+      <div class="skill-list">
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">1. Problem framing &amp; RL vs SFT</div>
+            <div class="skill-status">Choosing verifiable tasks, the cold-start rule, and episode design</div>
+          </div>
+          <span class="pill">Covered</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">2. Env architecture &amp; isolation</div>
+            <div class="skill-status">Sandboxing, fresh resets, read-only tests, and timeouts</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">3. Reward design &amp; anti-hacking</div>
+            <div class="skill-status">Outcome rewards, varied test suites, and deterministic grading</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">4. Rollout generation &amp; sampling</div>
+            <div class="skill-status">Batching rollouts, temperature, and balancing diversity</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">5. RL algorithms (GRPO / PPO)</div>
+            <div class="skill-status">Group-relative advantages, KL penalties, and avoiding critics on a laptop</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">6. M4 64GB unified memory math</div>
+            <div class="skill-status">Sizing weights, LoRA states, activations, and KV cache under swap limits</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+        <div class="skill-row" style="grid-template-columns: 1fr auto;">
+          <div>
+            <div class="skill-name">7. Eval, debugging &amp; iteration</div>
+            <div class="skill-status">Spotting reward hacking, zero variance, length drift, and mode collapse</div>
+          </div>
+          <span class="pill muted">Upcoming</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sft-vs-rl">
+      <h2>2. Loop 1: SFT vs RL &amp; the cold-start rule</h2>
+      <p>The cleanest way to remember the difference: <strong>SFT rewards imitation</strong> (how closely your tokens match one gold string). <strong>RL rewards outcomes</strong> (did the thing actually run and produce the right answer?).</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>SFT (Supervised Fine-Tuning)</th>
+              <th>RL with Execution Environment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>What loss optimizes</strong></td>
+              <td>Token-level cross-entropy against one gold string</td>
+              <td>Expected task reward from real environment outcomes</td>
+            </tr>
+            <tr>
+              <td><strong>Valid alternative</strong> (CTE vs subquery)</td>
+              <td>Heavily penalized for differing tokens</td>
+              <td>Rewarded identically if returned rows match</td>
+            </tr>
+            <tr>
+              <td><strong>Near-miss</strong> (1 wrong column name)</td>
+              <td>Low loss because 99% of tokens still match</td>
+              <td>Zero reward because the query errors or returns wrong rows</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-turn error recovery</strong></td>
+              <td>Rarely practices recovering from its own mistakes</td>
+              <td>Sees real error strings and learns to self-correct</td>
+            </tr>
+            <tr>
+              <td><strong>When base model has 0% pass rate</strong></td>
+              <td>Works well (teaches format and baseline skill)</td>
+              <td>Stalls completely because all rollouts tie at reward 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Cold-start rule:</strong> Never launch pure RL on a task where your base 1.5B or 3B model solves 0 out of 100 prompts. If all <em>G</em> rollouts in a group get reward 0, there is no winning trajectory to reinforce. Run a small SFT warm-start (or easier curriculum tasks) first until <code>pass@k</code> is clearly above zero.
+      </div>
+    </section>
+
+    <section id="use-cases">
+      <h2>3. Use cases we'll practice locally</h2>
+      <p>Small models do best when the verifier is <strong>fast, local, and deterministic</strong>. You don't want a giant judge model deciding whether an answer worked.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Small-model use case on M4 Mac</th>
+              <th>RL fit</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>JSON tool calls + SQLite queries</strong></td>
+              <td><span class="pill">Strong</span></td>
+              <td>Deterministic local verifier (JSON parser + SQL execution), fast resets, clear SFT seed data.</td>
+            </tr>
+            <tr>
+              <td><strong>Python function bug fixing with <code>pytest</code></strong></td>
+              <td><span class="pill">Strong</span></td>
+              <td>Objective unit-test pass/fail signal and a natural multi-turn edit-and-run loop.</td>
+            </tr>
+            <tr>
+              <td><strong>Structured schema extraction (invoices/logs)</strong></td>
+              <td><span class="pill">Strong</span></td>
+              <td>Programmatic schema validation and exact field checks against ground truth.</td>
+            </tr>
+            <tr>
+              <td><strong>B2B cold-outreach emails</strong></td>
+              <td><span class="pill warn">Weak</span></td>
+              <td>Subjective quality; needs an expensive, gameable LLM-as-a-judge instead of a hard verifier.</td>
+            </tr>
+            <tr>
+              <td><strong>Legal contract translation</strong></td>
+              <td><span class="pill warn">Weak</span></td>
+              <td>Unstructured output with subtle nuance; SFT or preference tuning beats sparse RL.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="episode">
+      <h2>4. Anatomy of a multi-turn RL episode</h2>
+      <p>Every local environment follows the same simple loop. One detail matters a lot: a bad query or syntax error should <strong>not</strong> kill the episode early. Feed the error string back into the transcript so the model gets a chance to fix it within <code>max_turns</code>.</p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 880 280" role="img" aria-label="Multi-turn LLM RL episode loop diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b5b55"/>
+            </marker>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#145e58"/>
+            </marker>
+            <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b3d2a"/>
+            </marker>
+          </defs>
+
+          <!-- env.reset() -->
+          <rect x="18" y="88" width="118" height="68" rx="8" fill="#e8f3f1" stroke="#145e58" stroke-width="1.6"/>
+          <text x="77" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#123b37">env.reset()</text>
+          <text x="77" y="136" text-anchor="middle" font-size="11" fill="#2d5a55">Fresh temp DB / dir</text>
+
+          <!-- Policy -->
+          <rect x="176" y="78" width="160" height="88" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+          <text x="256" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">Small Model Policy</text>
+          <text x="256" y="128" text-anchor="middle" font-size="11" fill="#5b5b55">Reads full transcript,</text>
+          <text x="256" y="143" text-anchor="middle" font-size="11" fill="#5b5b55">emits action tokens</text>
+
+          <!-- Sandbox -->
+          <rect x="378" y="78" width="164" height="88" rx="8" fill="#fbf6e4" stroke="#c8a93a" stroke-width="1.6"/>
+          <text x="460" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#4a4119">Parser &amp; Sandbox</text>
+          <text x="460" y="128" text-anchor="middle" font-size="11" fill="#6b5d22">Parses JSON, runs SQL</text>
+          <text x="460" y="143" text-anchor="middle" font-size="11" fill="#6b5d22">or pytest with timeout</text>
+
+          <!-- Termination check -->
+          <rect x="584" y="78" width="132" height="88" rx="8" fill="#eef0fa" stroke="#3a3d8a" stroke-width="1.6"/>
+          <text x="650" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#2c2f6e">Done?</text>
+          <text x="650" y="128" text-anchor="middle" font-size="10.5" fill="#4a4d82">submit_answer</text>
+          <text x="650" y="142" text-anchor="middle" font-size="10.5" fill="#4a4d82">max_turns / tokens</text>
+
+          <!-- Verifier -->
+          <rect x="752" y="88" width="112" height="68" rx="8" fill="#145e58" stroke="#0c3f3b" stroke-width="1.6"/>
+          <text x="808" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Verifier</text>
+          <text x="808" y="136" text-anchor="middle" font-size="11" fill="#d9f0ed">Score &amp; reward</text>
+
+          <!-- Forward arrows -->
+          <line x1="136" y1="122" x2="174" y2="122" stroke="#145e58" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <text x="155" y="111" text-anchor="middle" font-size="10" fill="#145e58">obs₀</text>
+
+          <line x1="336" y1="122" x2="376" y2="122" stroke="#5b5b55" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <text x="356" y="111" text-anchor="middle" font-size="10" fill="#5b5b55">action</text>
+
+          <line x1="542" y1="122" x2="582" y2="122" stroke="#5b5b55" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <text x="562" y="111" text-anchor="middle" font-size="10" fill="#5b5b55">result</text>
+
+          <line x1="716" y1="122" x2="750" y2="122" stroke="#145e58" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <text x="733" y="111" text-anchor="middle" font-size="10" fill="#145e58">yes</text>
+
+          <!-- Feedback loop -->
+          <path d="M 650 166 L 650 226 L 256 226 L 256 168" fill="none" stroke="#9b3d2a" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-warn)"/>
+          <rect x="330" y="211" width="248" height="28" rx="14" fill="#fbf0ed" stroke="#e4c2ba"/>
+          <text x="454" y="229" text-anchor="middle" font-size="11.5" font-weight="600" fill="#9b3d2a">no: append result or error string to transcript</text>
+
+          <!-- Top label -->
+          <text x="440" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="#5b5b55" letter-spacing="0.08em">OBSERVATION → ACTION → SANDBOX → SELF-CORRECTION LOOP</text>
+        </svg>
+        <p class="diagram-caption">Three hard gates end an episode: (1) <code>submit_answer</code> called, (2) <code>max_turns</code> reached (stops infinite loops like repeated <code>SELECT</code>), or (3) <code>max_tokens</code> context cap hit.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <p class="k">Small Model Policy</p>
+          <p>In RL, the <em>policy</em> is just the decision-maker. Here, it is the small language model itself (1.5B to 7B). Given the transcript so far, it predicts the next tokens to send as a tool call or final answer. Training updates these weights (usually via LoRA) so good decisions become more likely.</p>
+        </div>
+        <div class="mini-card">
+          <p class="k">Observation (state)</p>
+          <p>The full conversation transcript so far: system prompt, user question, prior tool calls, and tool outputs or error messages.</p>
+        </div>
+        <div class="mini-card">
+          <p class="k">Action</p>
+          <p>The model's generated token sequence: a structured tool call (like <code>run_sql</code>), an explicit <code>submit_answer</code>, or unparseable text.</p>
+        </div>
+      </div>
+
+      <pre><code>@dataclass
+class StepResult:
+    observation: str
+    reward: float
+    done: bool
+    info: dict</code></pre>
+    </section>
+
+    <section id="sqlite-case">
+      <h2>5. Case study: SQLite reward hacking</h2>
+      <p>SQLite is our first sandbox because it makes reward hacking hard to miss. Suppose the prompt asks: <em>"Which customers have at least two paid orders?"</em> On the starter database, Ada has two paid orders and Dev has one paid and one pending.</p>
+
+      <pre><code>/* Gets full marks on the starter DB without reading a single row: */
+SELECT 'Ada'</code></pre>
+
+      <div class="callout teal">
+        <strong>How to close the loophole:</strong> Run every submitted query against the starter database <em>and</em> hidden variations: an empty database with no orders, a swapped database where Mira qualifies and Ada doesn't, and a database with a customer who paid <strong>three times</strong> (which catches the honest bug <code>COUNT(*) = 2</code> when the prompt says <em>at least</em> two). Compare normalized result rows, so both <code>HAVING</code> and a CTE get full credit.
+      </div>
+    </section>
+
+    <section id="isolation">
+      <h2>6. Environment isolation &amp; anti-hacking</h2>
+      <p>Every local environment on your Mac needs to be isolated, deterministic, and hard to game.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Failure mode</th>
+              <th>What goes wrong</th>
+              <th>Concrete defense</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>State leakage across rollouts</strong></td>
+              <td>One episode mutates a DB table or file and corrupts later episodes</td>
+              <td>Copy a fresh template DB or temp directory inside <code>reset()</code> and tear it down on <code>close()</code></td>
+            </tr>
+            <tr>
+              <td><strong>Test or grader tampering</strong></td>
+              <td>Model edits the test file, deletes asserts, or reads the answer file</td>
+              <td>Mount tests read-only outside the writable directory and run grading in a separate process</td>
+            </tr>
+            <tr>
+              <td><strong>Infinite loops &amp; hangs</strong></td>
+              <td>Model writes <code>while True:</code> or an expensive Cartesian SQL join</td>
+              <td>Enforce hard per-step wall-clock timeouts (<code>subprocess.run(..., timeout=5)</code>) and kill process groups</td>
+            </tr>
+            <tr>
+              <td><strong>Reward hacking via shaping</strong></td>
+              <td>Small partial bonuses (+0.2 per valid SQL call) teach call spamming</td>
+              <td>Keep outcome correctness dominant; cap or avoid per-turn positive shaping bonuses</td>
+            </tr>
+            <tr>
+              <td><strong>Non-deterministic grading</strong></td>
+              <td>Timestamps, random seeds, or unsorted SQL rows flip rewards noisily</td>
+              <td>Fix random seeds, freeze clocks if needed, and compare normalized/canonicalized outputs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="grpo">
+      <h2>7. How GRPO scores a group of attempts</h2>
+      <p>Group Relative Policy Optimization (GRPO) skips the separate critic network that PPO needs, which makes it a great fit for a single Mac. For each prompt, you sample <em>G</em> completions (typically 4 to 16), run each one in the environment, and normalize rewards inside the group:</p>
+
+      <pre><code>A_i = (r_i - mean(r_1, ..., r_G)) / (std(r_1, ..., r_G) + eps)</code></pre>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 880 230" role="img" aria-label="GRPO rollout comparison showing mixed rewards vs zero variance">
+          <!-- Left group: Mixed -->
+          <rect x="20" y="18" width="405" height="194" rx="10" fill="#fafaf7" stroke="#145e58" stroke-width="1.5"/>
+          <text x="42" y="46" font-size="13" font-weight="700" fill="#145e58">Healthy group (mixed scores → real learning signal)</text>
+          <text x="42" y="64" font-size="11.5" fill="#5b5b55">mean = 0.50 · Winners get A &gt; 0, losers get A &lt; 0</text>
+
+          <g transform="translate(42,84)">
+            <rect x="0" y="0" width="360" height="24" rx="4" fill="#e8f3f1"/>
+            <rect x="0" y="0" width="210" height="24" rx="4" fill="#145e58"/>
+            <text x="10" y="16" font-size="11.5" font-weight="600" fill="#fff">Attempt 1 · PASS (r = 1)</text>
+            <text x="350" y="16" text-anchor="end" font-size="11.5" font-weight="700" fill="#145e58">A = +1.0</text>
+
+            <rect x="0" y="32" width="360" height="24" rx="4" fill="#e8f3f1"/>
+            <rect x="0" y="32" width="210" height="24" rx="4" fill="#145e58"/>
+            <text x="10" y="48" font-size="11.5" font-weight="600" fill="#fff">Attempt 2 · PASS (r = 1)</text>
+            <text x="350" y="48" text-anchor="end" font-size="11.5" font-weight="700" fill="#145e58">A = +1.0</text>
+
+            <rect x="0" y="64" width="360" height="24" rx="4" fill="#fbf0ed"/>
+            <text x="10" y="80" font-size="11.5" font-weight="600" fill="#9b3d2a">Attempt 3 · FAIL (r = 0)</text>
+            <text x="350" y="80" text-anchor="end" font-size="11.5" font-weight="700" fill="#9b3d2a">A = −1.0</text>
+
+            <rect x="0" y="96" width="360" height="24" rx="4" fill="#fbf0ed"/>
+            <text x="10" y="112" font-size="11.5" font-weight="600" fill="#9b3d2a">Attempt 4 · FAIL (r = 0)</text>
+            <text x="350" y="112" text-anchor="end" font-size="11.5" font-weight="700" fill="#9b3d2a">A = −1.0</text>
+          </g>
+
+          <!-- Right group: All zero -->
+          <rect x="455" y="18" width="405" height="194" rx="10" fill="#fafaf7" stroke="#9b3d2a" stroke-width="1.5"/>
+          <text x="477" y="46" font-size="13" font-weight="700" fill="#9b3d2a">Cold-start trap (all tie → zero gradient)</text>
+          <text x="477" y="64" font-size="11.5" fill="#5b5b55">mean = 0.00 · Same happens if all 4 pass (mean = 1.00)</text>
+
+          <g transform="translate(477,84)">
+            <rect x="0" y="0" width="360" height="24" rx="4" fill="#efede5"/>
+            <text x="10" y="16" font-size="11.5" fill="#5b5b55">Attempt 1 · FAIL (r = 0)</text>
+            <text x="350" y="16" text-anchor="end" font-size="11.5" font-weight="600" fill="#5b5b55">A = 0.0</text>
+
+            <rect x="0" y="32" width="360" height="24" rx="4" fill="#efede5"/>
+            <text x="10" y="48" font-size="11.5" fill="#5b5b55">Attempt 2 · FAIL (r = 0)</text>
+            <text x="350" y="48" text-anchor="end" font-size="11.5" font-weight="600" fill="#5b5b55">A = 0.0</text>
+
+            <rect x="0" y="64" width="360" height="24" rx="4" fill="#efede5"/>
+            <text x="10" y="80" font-size="11.5" fill="#5b5b55">Attempt 3 · FAIL (r = 0)</text>
+            <text x="350" y="80" text-anchor="end" font-size="11.5" font-weight="600" fill="#5b5b55">A = 0.0</text>
+
+            <rect x="0" y="96" width="360" height="24" rx="4" fill="#efede5"/>
+            <text x="10" y="112" font-size="11.5" fill="#5b5b55">Attempt 4 · FAIL (r = 0)</text>
+            <text x="350" y="112" text-anchor="end" font-size="11.5" font-weight="600" fill="#5b5b55">A = 0.0</text>
+          </g>
+        </svg>
+        <p class="diagram-caption">Sampling temperature balances diversity against syntax errors: too low collapses groups into duplicates; too high pushes rewards to zero. A KL penalty against the frozen reference model keeps the policy from drifting into gibberish.</p>
+      </div>
+    </section>
+
+    <section id="memory">
+      <h2>8. M4 64GB unified memory budget</h2>
+      <p>On Apple Silicon, CPU and GPU share one 64 GB pool. Keeping peak training memory comfortably under roughly <strong>48 GB</strong> avoids macOS swap thrashing. Because autoregressive rollout generation is memory-bandwidth bound, 1.5B–3B models (or 4-bit MLX) iterate much faster than full <code>bf16</code> 7B.</p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 880 155" role="img" aria-label="64 GB M4 unified memory budget bar for 3B LoRA with G=8 rollouts">
+          <text x="18" y="24" font-size="13" font-weight="700" fill="#1a1a1a">3B LoRA daily driver (G=8 rollouts, ~2k–4k context): ~17.5 GB active inside 64 GB</text>
+
+          <!-- Full 64GB bar background -->
+          <rect x="18" y="44" width="844" height="44" rx="6" fill="#eceae2" stroke="#d5d2c8"/>
+
+          <!-- Segments scaled to 844px = 64GB (13.1875 px/GB) -->
+          <!-- 6.0 GB policy -->
+          <rect x="18" y="44" width="79" height="44" rx="6" fill="#145e58"/>
+          <!-- 3.0 GB ref -->
+          <rect x="97" y="44" width="40" height="44" fill="#2c847c"/>
+          <!-- 1.0 GB LoRA grads + AdamW -->
+          <rect x="137" y="44" width="13" height="44" fill="#c8a93a"/>
+          <!-- 7.5 GB KV cache + activations -->
+          <rect x="150" y="44" width="99" height="44" fill="#3a3d8a"/>
+
+          <!-- 48 GB swap-safe line (18 + 48*13.1875 = 651) -->
+          <line x1="651" y1="36" x2="651" y2="100" stroke="#9b3d2a" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="651" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#9b3d2a">~48 GB safe ceiling</text>
+          <text x="862" y="114" text-anchor="end" font-size="11" fill="#5b5b55">64 GB total</text>
+
+          <!-- Legend -->
+          <g transform="translate(18,128)" font-size="11.5" fill="#333">
+            <rect x="0" y="-9" width="11" height="11" rx="2" fill="#145e58"/>
+            <text x="16" y="1">Policy bf16 (6.0 GB)</text>
+
+            <rect x="156" y="-9" width="11" height="11" rx="2" fill="#2c847c"/>
+            <text x="172" y="1">Ref bf16 (3.0 GB*)</text>
+
+            <rect x="302" y="-9" width="11" height="11" rx="2" fill="#c8a93a"/>
+            <text x="318" y="1">LoRA grads/AdamW (1.0 GB)</text>
+
+            <rect x="506" y="-9" width="11" height="11" rx="2" fill="#3a3d8a"/>
+            <text x="522" y="1">Activations + KV, G=8 (7.5 GB)</text>
+          </g>
+        </svg>
+        <p class="diagram-caption">*Reference weights take zero extra memory if base weights are shared with LoRA. Other target configurations to benchmark next: 1.5B LoRA, 7B LoRA, and 7B 4-bit QLoRA.</p>
+      </div>
+    </section>
+
+    <section id="debugging">
+      <h2>9. Evaluation &amp; debugging playbook</h2>
+      <p>Four signals to watch first when something looks off during training:</p>
+
+      <div class="signals">
+        <div class="signal warn">
+          <div class="num">Signal 1 · Check verifier</div>
+          <h4>Reward rises, held-out eval stays flat</h4>
+          <p>Classic reward hacking or prompt memorization. Inspect winning rollouts by hand before tuning any hyperparameters.</p>
+        </div>
+        <div class="signal gold">
+          <div class="num">Signal 2 · Zero gradient</div>
+          <h4>Group reward variance hits zero</h4>
+          <p>Prompts are either too hard (all 0) or too easy (all 1). Filter trivial prompts, adjust temperature, or run a brief SFT warm-start.</p>
+        </div>
+        <div class="signal">
+          <div class="num">Signal 3 · Length drift</div>
+          <h4>Response length explodes or collapses</h4>
+          <p>The model is stalling until <code>max_tokens</code> or truncating before <code>submit_answer</code>. Audit truncation penalties and context caps.</p>
+        </div>
+        <div class="signal indigo">
+          <div class="num">Signal 4 · Mode collapse</div>
+          <h4>KL divergence spikes while entropy drops</h4>
+          <p>The policy is collapsing onto one narrow template. Lower learning rate, increase KL beta, or widen rollout group size <em>G</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span><a href="/building-an-rl-course-on-apple-silicon/">← Back to the blog post</a></span>
+      <span><a href="/">Bharat / ಭರತ್</a></span>
+    </footer>
+  </main>
+</body>
+</html>
