@@ -54,6 +54,8 @@ Here are the tasks I'm using to anchor the course, plus two weak fits I'm leavin
 
 We're starting with SQLite as the first sandbox. Not because SQL is the point of the course, but because a tiny database makes reward hacking, varied test sets, and multi-turn error recovery easy to see right away. I put the SQLite walkthrough, the Loop 1 notes, the episode loop and GRPO diagrams, and the memory budget chart in the [course notes page](/explainers/rl-on-apple-silicon/).
 
+**Update (Dec 20, 2026):** Added Module 1, Part 2 covering [episodes, verification & GRPO](/explainers/rl-on-apple-silicon/episodes-verification-grpo/) — Python `pytest` roles, timeouts and memory limits on unified memory, invoice extraction grading, episode stopping rules, and worked GRPO group-of-8 tables.
+
 Next up in Loop 2: taking the same episode framing and applying it to Python `pytest` bug fixing, with proper sandboxing and infinite-loop guards.
 
 <p style="margin:28px 0 8px;">

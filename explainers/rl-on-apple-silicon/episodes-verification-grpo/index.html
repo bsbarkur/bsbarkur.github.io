@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episodes, Verification &amp; GRPO · Practical RL on M4 64GB Mac</title>
+<meta name="description" content="Dec 20, 2026 Loop 1 follow-up notes: Python pytest episodes, timeouts and memory guards, invoice extraction verification, termination rules, and GRPO reward differences.">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #5b5b55;
+    --rule: #e6e3d9;
+    --link: #0969da;
+    --accent: #145e58;
+    --accent-soft: #e8f3f1;
+    --warn: #9b3d2a;
+    --warn-soft: #fbf0ed;
+    --gold-bg: #fbf6e4;
+    --gold-bar: #c8a93a;
+    --code-bg: #1e2030;
+    --code-ink: #c8d3f5;
+    --inline-bg: #f3f0e7;
+    --indigo: #3a3d8a;
+    --indigo-soft: #eef0fa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .nav { border-bottom: 1px solid var(--rule); background: var(--bg); position: sticky; top: 0; z-index: 20; }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .nav .home {
+    font: 600 16px/1 Charter, "Iowan Old Style", Georgia, serif;
+    color: var(--ink);
+  }
+  .nav .home .kn { color: var(--muted); margin-left: 6px; font-weight: 500; }
+  .nav .links { display: flex; gap: 16px; font: 500 13px/1 -apple-system, sans-serif; flex-wrap: wrap; }
+  .nav .links a { color: var(--muted); }
+  .nav .links a:hover, .nav .links a.active { color: var(--ink); text-decoration: none; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 44px 24px 72px; }
+
+  .breadcrumb {
+    font: 500 13px/1.4 -apple-system, sans-serif;
+    color: var(--muted); margin: 0 0 18px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .breadcrumb a { color: var(--accent); }
+
+  .eyebrow {
+    font: 600 11px/1 -apple-system, sans-serif;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+  }
+  h1 {
+    font: 600 36px/1.15 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.015em; margin: 0 0 14px;
+  }
+  .subtitle { font-size: 18px; line-height: 1.55; color: #3a3a33; max-width: 740px; margin: 0 0 18px; }
+  .meta { font-size: 13px; color: var(--muted); margin: 0 0 28px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-block; font: 600 11px/1 -apple-system, sans-serif;
+    padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+  .pill.gold { background: var(--gold-bg); color: #7a6318; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.muted { background: #eceae2; color: var(--muted); }
+
+  .toc {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 16px 20px; margin: 0 0 40px;
+  }
+  .toc-title {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
+  }
+  .toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 18px; font-size: 14.5px;
+  }
+  .toc-grid a { color: var(--ink); border-bottom: 1px dotted var(--rule); padding-bottom: 2px; }
+  .toc-grid a:hover { color: var(--accent); text-decoration: none; border-bottom-color: var(--accent); }
+
+  section { margin: 48px 0; scroll-margin-top: 72px; }
+  h2 {
+    font: 600 26px/1.25 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.01em; margin: 0 0 12px; padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+  section:first-of-type h2 { border-top: 0; padding-top: 0; }
+  h3 { font: 600 19px/1.3 Charter, "Iowan Old Style", Georgia, serif; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; max-width: 760px; }
+  ul.clean { margin: 0 0 16px; padding-left: 20px; max-width: 760px; }
+  ul.clean li { margin-bottom: 6px; }
+
+  .callout {
+    background: var(--gold-bg); border-left: 3px solid var(--gold-bar);
+    padding: 14px 18px; border-radius: 4px; margin: 20px 0; max-width: 760px;
+    font-size: 15px; line-height: 1.6; color: #3d3514;
+  }
+  .callout strong { color: #241f0a; }
+  .callout.teal { background: var(--accent-soft); border-left-color: var(--accent); color: #123b37; }
+  .callout.teal strong { color: #0c2b28; }
+  .callout.indigo { background: var(--indigo-soft); border-left-color: var(--indigo); color: #26295d; }
+  .callout.indigo strong { color: #1b1d45; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 18px 0 22px;
+    font-size: 14.5px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+  }
+  th, td { border-bottom: 1px solid var(--rule); padding: 10px 12px; text-align: left; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: #f3f0e7; font: 600 12px/1.3 -apple-system, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #404038; }
+  .table-scroll { overflow-x: auto; }
+
+  .diagram-card {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 20px; margin: 20px 0 24px;
+  }
+  .diagram-caption {
+    font-size: 13px; color: var(--muted); margin: 10px 0 0; line-height: 1.45;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  code {
+    background: var(--inline-bg); padding: 2px 5px; border-radius: 3px;
+    font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #7c264e;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink); padding: 16px 18px;
+    border-radius: 8px; overflow-x: auto; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin: 16px 0; border-left: 4px solid #c792ea; max-width: 760px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .exercise-card {
+    background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--indigo);
+    border-radius: 8px; padding: 20px 22px; margin: 20px 0; max-width: 760px;
+  }
+  .exercise-card .label {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--indigo); margin: 0 0 8px;
+  }
+  .exercise-card h3 { margin: 0 0 10px; }
+
+  .pager {
+    margin: 48px 0 0; padding: 18px 0 0; border-top: 1px solid var(--rule);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+  }
+  .pager a {
+    display: block; background: var(--card); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px 16px; color: var(--ink);
+  }
+  .pager a:hover { border-color: var(--accent); text-decoration: none; }
+  .pager .dir {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 5px;
+  }
+  .pager .title { font: 600 15px/1.3 Charter, Georgia, serif; color: var(--accent); }
+  .pager a.next { text-align: right; }
+
+  footer {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule);
+    font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    h1 { font-size: 29px; }
+    .pager a.next { text-align: left; }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="home" href="/">Bharat<span class="kn">ಭರತ್</span></a>
+      <div class="links">
+        <a href="/about.html">About</a>
+        <a href="/archive.html" class="active">Blog</a>
+        <a href="/chintane/">Chintane</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/explainers/rl-on-apple-silicon/">Practical RL Course</a>
+      <span>/</span>
+      <a href="/explainers/rl-on-apple-silicon/problem-framing-sft-vs-rl/">Module 1</a>
+      <span>/</span>
+      <span>Part 2 (Dec 20)</span>
+    </nav>
+
+    <p class="eyebrow">Module 1 &middot; Part 2 (Dec 20, 2026)</p>
+    <h1>Episodes, Verification &amp; GRPO</h1>
+    <p class="subtitle">Separating model actions from environment execution, guarding against infinite loops on unified memory, grading invoice extraction honestly, knowing when an episode stops, and why GRPO needs reward differences inside a group.</p>
+    <div class="meta">
+      <span class="pill">Dec 20, 2026</span>
+      <span class="pill gold">Module 1 &middot; Part 2</span>
+      <span><a href="/explainers/rl-on-apple-silicon/problem-framing-sft-vs-rl/">&larr; Previous: Part 1 (Dec 19)</a></span>
+      <span>&middot;</span>
+      <span><a href="/explainers/rl-on-apple-silicon/">Course hub</a></span>
+    </div>
+
+    <div class="toc">
+      <p class="toc-title">On this page</p>
+      <div class="toc-grid">
+        <a href="#pytest-roles">1. Python pytest: who does what</a>
+        <a href="#guards">2. Infinite loops &amp; resource limits</a>
+        <a href="#invoice">3. Invoice extraction verification</a>
+        <a href="#stopping">4. When an episode stops</a>
+        <a href="#grpo-diff">5. GRPO needs reward differences</a>
+      </div>
+    </div>
+
+    <section id="pytest-roles">
+      <h2>1. Who does what in a Python bug-fixing episode</h2>
+      <p>The easiest mistake when designing a local RL environment is blurring what the <strong>model</strong> emits with what the <strong>environment</strong> actually runs. The model never gets to grade itself or report its own test results.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Model action</strong></td>
+              <td>The model emits tokens: reasoning, a proposed code edit, a request to run tests, or a final submission.</td>
+            </tr>
+            <tr>
+              <td><strong>Environment execution</strong></td>
+              <td>The environment applies the edit and runs <code>pytest</code>. The model cannot supply trustworthy test results by generating them itself.</td>
+            </tr>
+            <tr>
+              <td><strong>Next observation</strong></td>
+              <td>The conversation so far, plus the actual test output or traceback returned by the environment.</td>
+            </tr>
+            <tr>
+              <td><strong>Failed attempt</strong></td>
+              <td>In a multi-turn episode, a failed test can return feedback without ending the episode.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="guards">
+      <h2>2. Infinite loops &amp; resource limits</h2>
+      <p>Static filtering for <code>while True:</code> is not reliable. Other loops can also fail to terminate, and valid bug fixes can legitimately use loops. Static inspection cannot generally decide whether arbitrary code will terminate — you need <strong>runtime guards</strong>.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Risk</th>
+              <th>Runtime guard</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Infinite loop or very slow execution</strong></td>
+              <td>Wall-clock timeout on the execution subprocess</td>
+              <td>Stop the stuck process and its child processes. If retries remain, return a timeout error as feedback.</td>
+            </tr>
+            <tr>
+              <td><strong>Huge allocation</strong>, such as <code>[0] * (10**10)</code></td>
+              <td>Per-process memory limit</td>
+              <td>Limit memory consumed by execution so it does not exhaust the unified memory shared with training.</td>
+            </tr>
+            <tr>
+              <td><strong>Repeated model turns</strong></td>
+              <td><code>max_turns</code></td>
+              <td>Bound the number of attempts in one episode.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <strong>Timeout &ne; episode end:</strong> A tool execution timeout and the end of an episode are different events. In a 5-turn episode, a timeout on turn 2 can kill the stuck subprocess, return the timeout error as feedback, and still give the model another attempt on turn 3.
+      </div>
+    </section>
+
+    <section id="invoice">
+      <h2>3. Invoice extraction: observation, verifier, and grading</h2>
+      <p>Structured extraction is a strong local RL task because you can verify both <strong>shape</strong> (schema) and <strong>truth</strong> (field values) without an LLM judge. Here is how each piece separates cleanly:</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Design rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Training choice</strong></td>
+              <td>SFT followed by RL. SFT teaches valid output structure and some successful extractions before RL begins.</td>
+            </tr>
+            <tr>
+              <td><strong>Initial observation</strong></td>
+              <td>The OCR text, extraction instructions, and JSON schema, including field names, types, and allowed values where applicable.</td>
+            </tr>
+            <tr>
+              <td><strong>Model action</strong></td>
+              <td>Generate the extracted JSON, and in a multi-turn design use any feedback from previous attempts.</td>
+            </tr>
+            <tr>
+              <td><strong>Schema check</strong></td>
+              <td>Check that the output parses as JSON and follows the required structure and types.</td>
+            </tr>
+            <tr>
+              <td><strong>Correctness check</strong></td>
+              <td>Compare extracted values with the ground truth. Valid JSON with every required field can still have a wrong total.</td>
+            </tr>
+            <tr>
+              <td><strong>Ground truth</strong></td>
+              <td>Available to the environment's grader, <strong>hidden from the model</strong>. Putting the answer in the prompt would let the model copy it without reading the OCR text.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stopping">
+      <h2>4. When an episode stops</h2>
+      <p>Keeping track of what ends an episode versus what returns feedback prevents subtle bugs in your rollout loop:</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Situation</th>
+              <th>What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Single-turn response is finished</strong></td>
+              <td>The episode ends whether the output is valid, invalid, correct, or wrong. The environment grades the response.</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-turn intermediate attempt fails</strong></td>
+              <td>If retries are allowed, return feedback and continue.</td>
+            </tr>
+            <tr>
+              <td><strong>Final <code>submit_answer</code></strong></td>
+              <td>If the environment defines this action as final, the episode ends even when the answer is wrong. Correctness determines the reward.</td>
+            </tr>
+            <tr>
+              <td><strong><code>max_turns</code> reached</strong></td>
+              <td>The episode ends when its turn budget is exhausted.</td>
+            </tr>
+            <tr>
+              <td><strong>Token limit reached</strong></td>
+              <td>The episode ends when its generation or context limit is reached.</td>
+            </tr>
+            <tr>
+              <td><strong>Recoverable tool timeout</strong></td>
+              <td>Return the timeout as feedback if the episode allows further attempts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Final does not mean correct.</strong> On a five-turn SQL episode, calling a wrong final <code>submit_answer</code> on turn 2 immediately ends that episode (with reward 0). Another episode with no submission keeps going until it hits the turn limit.
+      </div>
+    </section>
+
+    <section id="grpo-diff">
+      <h2>5. GRPO needs reward differences within a group</h2>
+      <p>The numerator of the GRPO advantage is simply each rollout's reward minus the group average:</p>
+
+      <pre><code>r_i - mean(r_1, ..., r_G)</code></pre>
+
+      <p>Standard GRPO divides that difference by the group's standard deviation plus a small epsilon. For comparing which rollouts get pushed up or down, division does not change the sign.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Group of 8 outputs</th>
+              <th>Group average</th>
+              <th>Reward minus average</th>
+              <th>Reward learning signal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>All fail, reward 0</strong></td>
+              <td><code>0</code></td>
+              <td><code>0</code> for every output</td>
+              <td>No preference between outputs</td>
+            </tr>
+            <tr>
+              <td><strong>All succeed, reward 1</strong></td>
+              <td><code>1</code></td>
+              <td><code>0</code> for every output</td>
+              <td>No preference between outputs</td>
+            </tr>
+            <tr>
+              <td><strong>4 succeed (1), 4 fail (0)</strong></td>
+              <td><code>0.5</code></td>
+              <td><code>+0.5</code> for success, <code>&minus;0.5</code> for failure</td>
+              <td>Favors successful outputs relative to failed outputs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 880 185" role="img" aria-label="Comparison of three GRPO groups of 8 rollouts">
+          <!-- Group 1: All fail -->
+          <rect x="16" y="16" width="268" height="152" rx="8" fill="#fafaf7" stroke="#d5d2c8" stroke-width="1.4"/>
+          <text x="32" y="42" font-size="13" font-weight="700" fill="#5b5b55">All 8 fail (mean = 0.0)</text>
+          <text x="32" y="60" font-size="11" fill="#777">r&#x1D62; &minus; mean = 0 &rarr; flat</text>
+          <g transform="translate(32,78)">
+            <rect x="0" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="30" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="60" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="90" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="120" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="150" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="180" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <rect x="210" y="0" width="26" height="54" rx="3" fill="#e2dfd6"/>
+            <text x="118" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="#5b5b55">all 0</text>
+          </g>
+          <text x="150" y="152" text-anchor="middle" font-size="11" fill="#9b3d2a">Zero reward signal</text>
+
+          <!-- Group 2: Mixed -->
+          <rect x="306" y="16" width="268" height="152" rx="8" fill="#e8f3f1" stroke="#145e58" stroke-width="1.6"/>
+          <text x="322" y="42" font-size="13" font-weight="700" fill="#145e58">4 pass, 4 fail (mean = 0.5)</text>
+          <text x="322" y="60" font-size="11" fill="#2d5a55">r&#x1D62; &minus; mean = +0.5 / &minus;0.5</text>
+          <g transform="translate(322,78)">
+            <rect x="0" y="0" width="26" height="54" rx="3" fill="#145e58"/>
+            <rect x="30" y="0" width="26" height="54" rx="3" fill="#145e58"/>
+            <rect x="60" y="0" width="26" height="54" rx="3" fill="#145e58"/>
+            <rect x="90" y="0" width="26" height="54" rx="3" fill="#145e58"/>
+            <rect x="120" y="28" width="26" height="26" rx="3" fill="#fbf0ed" stroke="#9b3d2a" stroke-width="1"/>
+            <rect x="150" y="28" width="26" height="26" rx="3" fill="#fbf0ed" stroke="#9b3d2a" stroke-width="1"/>
+            <rect x="180" y="28" width="26" height="26" rx="3" fill="#fbf0ed" stroke="#9b3d2a" stroke-width="1"/>
+            <rect x="210" y="28" width="26" height="26" rx="3" fill="#fbf0ed" stroke="#9b3d2a" stroke-width="1"/>
+            <text x="58" y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">+0.5</text>
+            <text x="178" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9b3d2a">&minus;0.5</text>
+          </g>
+          <text x="440" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#145e58">Real learning signal</text>
+
+          <!-- Group 3: All succeed -->
+          <rect x="596" y="16" width="268" height="152" rx="8" fill="#fafaf7" stroke="#d5d2c8" stroke-width="1.4"/>
+          <text x="612" y="42" font-size="13" font-weight="700" fill="#5b5b55">All 8 pass (mean = 1.0)</text>
+          <text x="612" y="60" font-size="11" fill="#777">r&#x1D62; &minus; mean = 0 &rarr; flat</text>
+          <g transform="translate(612,78)">
+            <rect x="0" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="30" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="60" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="90" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="120" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="150" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="180" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <rect x="210" y="0" width="26" height="54" rx="3" fill="#9fc4c0"/>
+            <text x="118" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="#123b37">all 1</text>
+          </g>
+          <text x="730" y="152" text-anchor="middle" font-size="11" fill="#9b3d2a">Zero reward signal</text>
+        </svg>
+        <p class="diagram-caption">An SFT warm-start makes successes possible before GRPO training. But a useful group needs <em>variation</em> in rewards — not merely successful outputs.</p>
+      </div>
+
+      <ul class="clean">
+        <li>If every failed output receives the same reward (0), saying one had a "smaller error" does not create a reward difference. Partial-credit rewards have to measure that difference explicitly.</li>
+        <li>A group with identical rewards can be skipped. If retained, its reward-based advantages are zero; other loss terms, such as a KL penalty, can still affect the update.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Course pagination">
+      <a class="prev" href="/explainers/rl-on-apple-silicon/problem-framing-sft-vs-rl/">
+        <span class="dir">&larr; Previous page &middot; Dec 19 notes</span>
+        <span class="title">Problem Framing &amp; RL vs SFT</span>
+      </a>
+      <a class="next" href="/explainers/rl-on-apple-silicon/">
+        <span class="dir">Back to course &rarr;</span>
+        <span class="title">Course Hub: All 7 Modules</span>
+      </a>
+    </nav>
+
+    <footer>
+      <span><a href="/explainers/rl-on-apple-silicon/">&larr; Main RL course notes</a></span>
+      <span><a href="/">Bharat / ಭರತ್</a></span>
+    </footer>
+  </main>
+</body>
+</html>
