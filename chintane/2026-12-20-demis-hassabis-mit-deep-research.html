@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing Demis Hassabis at MIT | Deep-Research Long Read</title>
+<meta name="description" content="A deep-research long read examining six major claims from Demis Hassabis's December 2026 MIT McGovern Institute conversation against primary sources: Acemoglu's AI macroeconomics, the Dec 2026 NSA post-quantum cryptography advisory, IsoDDE drug discovery benchmarks, Terence Tao on RLVR, Hassabis's FINRA-style standards body, and MIT's August 2026 AI education report.">
+<style>
+:root{--paper:#f7f2e9;--white:#fffdf9;--ink:#1c1a17;--muted:#5d564c;--line:#dcd3c4;--soft:#efe7d9;--c1:#0f766e;--c1-soft:#dcf1ee;--c2:#b5471f;--c2-soft:#fbe6dc;--c3:#5b3fb8;--c3-soft:#e9e2fa;--gold:#8a5a00;--gold-soft:#fff3d6;--radius:12px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.78 'Avenir Next',Avenir,'Segoe UI',Arial,sans-serif}a{color:var(--c1);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}h1,h2,h3,h4,p{margin-top:0}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.025em;line-height:1.18}h1{font-size:clamp(2.2rem,4.2vw,3.75rem);margin-bottom:20px;max-width:920px}h2{font-size:1.95rem;margin-bottom:14px}h3{font-size:1.12rem;line-height:1.4;margin-bottom:8px}p{margin-bottom:17px;max-width:74ch}strong{font-weight:650}
+.eyebrow,.label{font:600 .78rem/1.5 'SFMono-Regular',Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}.eyebrow{color:var(--c2);margin-bottom:14px}
+.layout{display:grid;grid-template-columns:266px minmax(0,1fr)}.rail{background:var(--ink);color:#fff;position:sticky;top:0;height:100vh;overflow:auto;padding:30px 22px}.brand{font-family:Georgia,serif;font-size:1.45rem;line-height:1.2;padding-bottom:20px;border-bottom:1px solid #4a443c}.rail .label{color:#d8cdb8;display:block;margin:24px 0 10px}.rail a{display:block;text-decoration:none;color:#ece5d8;font-size:.88rem;line-height:1.45;padding:7px 9px;border-radius:5px}.rail a:hover,.rail a.active{background:#3a342c;color:#fff}.rail a span{font:.74rem Consolas,monospace;display:block;color:#b8ad98;margin-bottom:3px}.rail .nav-main{font-size:.96rem;color:#fff}.rail-footer{margin-top:25px;border-top:1px solid #4a443c;padding-top:16px;font-size:.78rem;color:#d8cdb8}.rail-footer a{display:inline;padding:0;color:#f3c98b;text-decoration:underline;font-size:.78rem}
+.content{max-width:1200px;width:100%;padding:46px 5vw 70px}.hero .lede{font-size:1.15rem;max-width:780px;color:#3b352d}.meta{display:flex;gap:9px 22px;flex-wrap:wrap;margin-bottom:24px;font-size:.87rem;color:var(--muted)}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.button{padding:9px 15px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:7px;text-decoration:none;font-size:.88rem;line-height:1.5}.button.primary{background:var(--c2);color:#fff;border-color:var(--c2)}.button:hover{border-color:var(--c2)}
+.section{margin-top:58px;scroll-margin-top:20px}.intro{max-width:780px;color:var(--muted)}
+.tldr{border-left:4px solid var(--c2);background:var(--white);padding:20px 24px;border-radius:0 var(--radius) var(--radius) 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:26px 0;max-width:860px}.tldr p{margin:0;font-size:1.03rem}
+.badge{display:inline-block;font-size:.74rem;font-weight:650;letter-spacing:.03em;padding:3px 9px;border-radius:5px;white-space:nowrap}.badge.verified{background:var(--c1-soft);color:var(--c1)}.badge.mixed{background:var(--gold-soft);color:var(--gold)}.badge.contested{background:var(--c2-soft);color:var(--c2)}.badge.evolving{background:var(--c3-soft);color:var(--c3)}
+figure{margin:26px 0;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 14px;max-width:960px}figure svg{display:block;width:100%;height:auto;color:var(--ink)}figcaption{font-size:.89rem;color:var(--muted);margin-top:12px;line-height:1.55;max-width:88ch}figcaption b{color:var(--ink)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--white);margin:22px 0;max-width:980px}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem;min-width:680px}th{font-size:.8rem;color:#3b352d;background:var(--soft);letter-spacing:.02em;text-transform:uppercase;font-family:'SFMono-Regular',Consolas,monospace}th,td{padding:14px 16px;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+.callout{border-left:3px solid var(--gold);padding:14px 18px;background:var(--gold-soft);margin:20px 0;font-size:.95rem;border-radius:0 8px 8px 0;max-width:74ch}.callout.teal{border-left-color:var(--c1);background:var(--c1-soft)}.callout.rust{border-left-color:var(--c2);background:var(--c2-soft)}.callout p:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0;max-width:920px}.card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:20px}.card .label{display:block;margin-bottom:6px;color:var(--c2)}.card p{font-size:.94rem;max-width:none}.card p:last-child{margin-bottom:0}
+.source-list{list-style:none;padding:0;max-width:900px}.source-list li{margin:14px 0;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:.93rem}.source-list a{font-weight:600}.source-list p{margin:4px 0 0;color:var(--muted);font-size:.87rem;max-width:none}
+.footer{font-size:.83rem;color:var(--muted);margin-top:42px;padding-top:20px;border-top:1px solid var(--line)}
+.cite{font-size:.8em;vertical-align:super;line-height:0;text-decoration:none;font-weight:600;color:var(--c1);padding:0 1px}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--c1);z-index:20;width:0}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.rail{padding:25px 14px}.content{padding:32px 30px}.grid2{grid-template-columns:1fr}}
+@media(max-width:760px){.layout{display:block}.rail{position:static;height:auto;padding:18px 22px}.rail .brand{border:0;padding:0}.rail nav,.rail-footer{display:none}.content{padding:27px 20px 40px}.section{margin-top:40px}h2{font-size:1.68rem}figure{padding:14px 12px 10px}}
+@media print{.rail,#progress,.actions{display:none}.layout{display:block}.content{padding:0;max-width:none}figure,.card,.tldr{break-inside:avoid}}
+</style></head><body><div id="progress" aria-hidden="true"></div>
+<div class="layout">
+<aside class="rail"><div class="brand"><a href="/chintane/" style="color:#f3c98b;font:600 .72rem/1.4 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:inline-block;padding:0;margin-bottom:10px">← Chintane</a><br>Deep<br>research.</div><nav aria-label="Essay contents">
+<span class="label">Overview</span>
+<a class="nav-main" href="#scorecard">Six-claim scorecard</a>
+<a class="nav-main" href="#matrix">Evidence matrix</a>
+<span class="label">Six deep dives</span>
+<a href="#macro"><span>Claim 1 · Economics</span>10× Industrial Revolution?</a>
+<a href="#pqc"><span>Claim 2 · Security</span>Dec 2026 PQC warning</a>
+<a href="#bio"><span>Claim 3 · Biotech</span>AlphaFold, IsoDDE &amp; attrition</a>
+<a href="#rlvr"><span>Claim 4 · Theory</span>RLVR &amp; “proof indigestion”</a>
+<a href="#gov"><span>Claim 5 · Policy</span>CERN vs. FINRA standards</a>
+<a href="#mit"><span>Claim 6 · Institutions</span>MIT AI report &amp; Chair pivot</a>
+<span class="label">Synthesis</span>
+<a class="nav-main" href="#unresolved">Unresolved questions</a>
+<a class="nav-main" href="#sources">Primary sources</a>
+</nav><div class="rail-footer">Companion to<br><a href="2026-12-20-demis-hassabis-mit-explainer.html">← Visual Explainer</a></div></aside>
+
+<main class="content" id="main">
+<header class="hero">
+<div class="eyebrow">Deep-Research Long Read · Primary-Source Verification</div>
+<h1>What holds up when you fact-check Demis Hassabis at MIT?</h1>
+<p class="lede">An independent, evidence-led long read scrutinizing six core claims from Sir Demis Hassabis’s December 3, 2026 conversation with MIT President Sally Kornbluth—testing his rhetoric against macroeconomic modeling, federal cybersecurity advisories, drug-trial attrition data, mathematical epistemology, AI governance proposals, and MIT’s own internal survey of students.</p>
+<div class="meta"><span>Analysis prepared December 20, 2026</span><span>6 claims audited against external primary sources</span><span>Companion to the visual explainer</span></div>
+<div class="actions">
+<a class="button primary" href="#scorecard">Jump to the scorecard ↓</a>
+<a class="button" href="2026-12-20-demis-hassabis-mit-explainer.html">← Back to visual explainer</a>
+</div>
+</header>
+
+<div class="tldr">
+<span class="label" style="color:var(--c2);display:block;margin-bottom:6px">Top-line summary</span>
+<p><strong>Hassabis is sharpest where empirical bottlenecks are already visible</strong>—specifically, verifiable domains (RLVR), the gap between protein structure and clinical drugs, and the December 2026 post-quantum cryptography alarm. <strong>He is most speculative—and faces the stiffest primary-source pushback—on timeline compression:</strong> MIT economist Daron Acemoglu’s macroeconomic estimates sit orders of magnitude below a “10× Industrial Revolution in 10 years,” while Hassabis’s pragmatic pivot toward an industry-funded FINRA-style standards body raises classic regulatory-capture questions.</p>
+</div>
+
+<section class="section" id="scorecard">
+<div class="eyebrow">Executive scorecard</div>
+<h2>Six claims, checked against primary evidence</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Claim in MIT talk</th><th>What Hassabis / Kornbluth said</th><th>Status</th><th>Core tension in the evidence</th></tr></thead>
+<tbody>
+<tr>
+<td><strong>1. Macro scale &amp; speed</strong></td>
+<td>“At least 10 times the impact of the Industrial Revolution and probably occurring 10 times faster” (~10 yrs vs. 100 yrs).</td>
+<td><span class="badge contested">Contested</span></td>
+<td>Acemoglu models +0.5–0.7% TFP and ~1–1.5% GDP over 10 yrs (~5% of tasks automated)—assuming slow diffusion and “so-so automation” friction.</td>
+</tr>
+<tr>
+<td><strong>2. Post-quantum crypto warning</strong></td>
+<td>Kornbluth cites “yesterday’s warning from the government and joint statement from leading tech companies” on PQC.</td>
+<td><span class="badge verified">Verified</span></td>
+<td>Matches the Dec 2, 2026 NSA/CISA/ONCD advisory (<em>PP-26-4956</em>) and joint statement by 8 tech giants—though NIST clarified RSA-2048 is not broken today.</td>
+</tr>
+<tr>
+<td><strong>3. AlphaFold &amp; Isomorphic Labs</strong></td>
+<td>4M+ researchers use AlphaFold; Isomorphic targets small molecules, ADME/tox bottlenecks, and clinical trials “soon.”</td>
+<td><span class="badge mixed">Mixed</span></td>
+<td>4M+ user count and IsoDDE’s &gt;2× generalization gain over AF3 are backed; however, ~90% industry clinical attrition and human trial duration remain unproven.</td>
+</tr>
+<tr>
+<td><strong>4. Verifiable domains vs. invention</strong></td>
+<td>Math/code speed up via self-play; physical science needs lab-in-the-loop; AI lacks “true invention” (Riemann hypothesis).</td>
+<td><span class="badge verified">Strongly backed</span></td>
+<td>Aligns with RLVR research, François Chollet’s ARC framing, and Terence Tao’s analysis—though Tao flags a new risk: “proof indigestion.”</td>
+</tr>
+<tr>
+<td><strong>5. Standards body &amp; CERN ideal</strong></td>
+<td>References his summer 2026 essay calling for a standards body; wishes AI were a collaborative CERN-like project.</td>
+<td><span class="badge evolving">Evolving</span></td>
+<td>Essay (<em>A Framework for Frontier AI</em>) proposes a FINRA-style public-private body—more pragmatic than CERN, but industry funding risks capture.</td>
+</tr>
+<tr>
+<td><strong>6. Campus contract &amp; Chair role</strong></td>
+<td>MIT’s “recent report,” drops in office hours/study groups, and Hassabis stepping back to Chair of DeepMind.</td>
+<td><span class="badge verified">Verified</span></td>
+<td>Backed by MIT’s Aug 2026 AI report (46% daily use, 90% over-reliance worry, 25% prepared) and Alphabet’s Aug 2026 restructuring naming Koray Kavukcuoglu SVP.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section" id="matrix">
+<div class="eyebrow">Visual synthesis</div>
+<h2>Where Hassabis stands on solid ground vs. open bets</h2>
+<figure>
+<svg viewBox="0 0 920 340" role="img" aria-label="Scatter plot placing Hassabis's six claims on two axes: horizontal axis shows Current Empirical Grounding from Speculative to Strongly Verified; vertical axis shows Decade-Scale Impact and Uncertainty from Moderate to Extreme.">
+<rect x="70" y="25" width="820" height="260" fill="#fffdf9" stroke="#dcd3c4"/>
+<!-- Quadrants -->
+<line x1="480" y1="25" x2="480" y2="285" stroke="#dcd3c4" stroke-dasharray="5 5"/>
+<line x1="70" y1="155" x2="890" y2="155" stroke="#dcd3c4" stroke-dasharray="5 5"/>
+<g font-size="10" fill="#5d564c" opacity=".75" font-weight="600" letter-spacing=".8">
+<text x="86" y="45">HIGH STAKES · SPECULATIVE</text>
+<text x="874" y="45" text-anchor="end">HIGH STAKES · GROUNDED</text>
+<text x="86" y="272">CONTESTED PROJECTION</text>
+<text x="874" y="272" text-anchor="end">ESTABLISHED FACT</text>
+</g>
+<!-- Axis labels -->
+<text x="480" y="318" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1a17">Current Empirical Grounding (Speculative → Strongly Verified)</text>
+<text x="24" y="155" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1a17" transform="rotate(-90 24 155)">Decade-Scale Risk / Uncertainty</text>
+<!-- Points -->
+<!-- 1. 10x Macro -->
+<circle cx="205" cy="74" r="14" fill="#fbe6dc" stroke="#b5471f" stroke-width="2.2"/>
+<text x="205" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#b5471f">1</text>
+<text x="227" y="78" font-size="12" font-weight="600">10× Industrial Rev. in 10 yrs</text>
+<!-- 5. Standards body -->
+<circle cx="430" cy="94" r="14" fill="#e9e2fa" stroke="#5b3fb8" stroke-width="2.2"/>
+<text x="430" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#5b3fb8">5</text>
+<text x="452" y="98" font-size="12" font-weight="600">FINRA-style standards body</text>
+<!-- 2. PQC warning -->
+<circle cx="710" cy="72" r="14" fill="#dcf1ee" stroke="#0f766e" stroke-width="2.2"/>
+<text x="710" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">2</text>
+<text x="710" y="102" text-anchor="middle" font-size="12" font-weight="600">Dec 2026 PQC warning</text>
+<!-- 3. IsoDDE / Clinical -->
+<circle cx="515" cy="186" r="14" fill="#fff3d6" stroke="#8a5a00" stroke-width="2.2"/>
+<text x="515" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#8a5a00">3</text>
+<text x="537" y="190" font-size="12" font-weight="600">IsoDDE → clinical trials</text>
+<!-- 4. Verifiable domains / RLVR -->
+<circle cx="775" cy="168" r="14" fill="#dcf1ee" stroke="#0f766e" stroke-width="2.2"/>
+<text x="775" y="173" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">4</text>
+<text x="775" y="198" text-anchor="middle" font-size="12" font-weight="600">RLVR vs. invention</text>
+<!-- 6. MIT report & Chair pivot -->
+<circle cx="815" cy="236" r="14" fill="#dcf1ee" stroke="#0f766e" stroke-width="2.2"/>
+<text x="815" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">6</text>
+<text x="795" y="240" text-anchor="end" font-size="12" font-weight="600">MIT report &amp; Chair shift</text>
+</svg>
+<figcaption><b>Reading the matrix.</b> Claims backed by hard artifacts (the Dec 2026 NSA advisory, MIT’s survey, Alphabet’s org shift, and RLVR’s verification boundary) sit on the right. The boldest historical claim—a 10× Industrial Revolution compressed into a single decade—sits firmly in the upper-left quadrant: high stakes, low empirical consensus.</figcaption>
+</figure>
+</section>
+
+<section class="section" id="macro">
+<div class="eyebrow"><span class="badge contested">Claim 1 · Contested</span> &nbsp;Macroeconomics</div>
+<h2>“10× the Industrial Revolution, 10× faster” vs. Daron Acemoglu</h2>
+<p>Few lines from Hassabis’s MIT appearance travel farther than his headline ratio: <em>“at least 10 times the impact of the Industrial Revolution and probably occurring 10 times faster, so over a decade instead of a century.”</em><a class="cite" href="#src-video">[1]</a> It is a clean mental anchor for why institutions feel overwhelmed—and it echoes the broader “AGI as a new electricity or fire” thesis repeated by lab leaders across Silicon Valley.</p>
+<p>Yet right across campus from Kresge Auditorium, MIT Nobel laureate <strong>Daron Acemoglu</strong> represents the sharpest empirical counterweight. In his task-based macroeconomic framework (<em>The Simple Macroeconomics of AI</em>)<a class="cite" href="#src-acemoglu">[2]</a>, Acemoglu evaluates what AI actually does to total factor productivity (TFP) and GDP once you account for implementation cost, error rates, and organizational friction.</p>
+
+<figure>
+<svg viewBox="0 0 920 230" role="img" aria-label="Horizontal bar comparison between Hassabis's techno-optimist framing of 10x Industrial Revolution impact over 10 years and Daron Acemoglu's 10-year macroeconomic estimate of 0.5 to 0.7 percent TFP, 1 to 1.5 percent GDP, and roughly 5 percent cost-effective task automation.">
+<text x="30" y="34" font-size="11" font-weight="600" fill="#5d564c" letter-spacing=".8">10-YEAR AI IMPACT: TWO FUNDAMENTALLY DIFFERENT FRAMES</text>
+<!-- Bar 1: Hassabis -->
+<rect x="30" y="54" width="840" height="58" rx="8" fill="#fbe6dc" stroke="#b5471f" stroke-width="1.8"/>
+<text x="48" y="79" font-size="13.5" font-weight="600" fill="#b5471f">Hassabis / Frontier Lab Frame</text>
+<text x="48" y="99" font-size="11.5" fill="#1c1a17">“10× Industrial Revolution at 10× speed” — paradigm shift akin to fire or electricity (qualitative civilizational impact)</text>
+<!-- Bar 2: Acemoglu TFP -->
+<text x="30" y="144" font-size="11.5" font-weight="600" fill="#0f766e">Acemoglu’s 10-Year Macroeconomic Estimates (quantitative, task-based model):</text>
+<rect x="30" y="156" width="840" height="18" rx="4" fill="#efe7d9"/>
+<rect x="30" y="156" width="42" height="18" rx="4" fill="#0f766e"/>
+<text x="82" y="170" font-size="11.5" fill="#1c1a17"><strong>~5%</strong> of current human tasks cost-effectively automated</text>
+<rect x="30" y="182" width="840" height="18" rx="4" fill="#efe7d9"/>
+<rect x="30" y="182" width="20" height="18" rx="4" fill="#5b3fb8"/>
+<text x="60" y="196" font-size="11.5" fill="#1c1a17"><strong>+1.0–1.5%</strong> cumulative GDP · <strong>+0.5–0.7%</strong> Total Factor Productivity (TFP)</text>
+<text x="30" y="219" font-size="10.2" fill="#5d564c">Note: Acemoglu’s percentages are measured against baseline economic output/tasks, whereas Hassabis is arguing about transformative capability shocks over the next decade.</text>
+</svg>
+<figcaption><b>Apples, oranges, and diffusion lag.</b> Economists measure <em>adopted economic value</em> after compliance, reliability, and workflow redesign. Frontier AI leaders measure <em>capability velocity</em>—how fast a model moves from failing math proofs to triggering NSA cryptography alerts. Both can be partly right simultaneously if capabilities surge faster than corporate or regulatory deployment.</figcaption>
+</figure>
+
+<p>Acemoglu adds a second critique from <em>Power and Progress</em> (with Simon Johnson)<a class="cite" href="#src-acemoglu">[2]</a>: <strong>“so-so automation.”</strong> Even when AI is capable enough to replace a human task cheaply, replacing workers with slightly unreliable automation can lower service quality, compress wages, and fail to generate genuine productivity leaps. In contrast, “pro-worker AI” creates new complementary tasks. Ironically, Hassabis partially agrees on the need for new economics—calling for a “renaissance in… economics” to decide how AI gains are shared—but his talk treats the 10× shock itself as largely inevitable.</p>
+</section>
+
+<section class="section" id="pqc">
+<div class="eyebrow"><span class="badge verified">Claim 2 · Verified</span> &nbsp;Cybersecurity &amp; National Security</div>
+<h2>The December 2, 2026 post-quantum cryptography warning</h2>
+<p>Early in the talk, Kornbluth asks Hassabis about <em>“yesterday’s warning from the government and echoed in a joint statement from leading tech companies about the urgent need to shift to post-quantum cryptography.”</em><a class="cite" href="#src-video">[1]</a> This pins the MIT event directly to <strong>December 3, 2026</strong>—one day after a landmark cybersecurity inflection point.<a class="cite" href="#src-pqc">[3]</a></p>
+<p>On December 2, 2026, the U.S. National Security Agency (NSA), alongside CISA and the Office of the National Cyber Director (ONCD), issued advisory <strong>PP-26-4956</strong> (<em>“Immediate Actions to Push Toward Post-Quantum”</em>).<a class="cite" href="#src-pqc">[3]</a> The trigger was not a sudden quantum computer breakthrough in a physics lab—it was <strong>private disclosures from frontier AI companies</strong> showing that advanced AI methods now affect the security assumptions of certain deployed cryptographic systems.</p>
+
+<div class="grid2">
+<div class="card">
+<span class="label">What actually happened (Dec 2, 2026)</span>
+<p>Eight major competitors—<strong>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle</strong>—issued a rare joint statement endorsing immediate migration to NIST-approved post-quantum standards. Federal timelines (CNSA 2.0) and browser certificate deprecation accelerated overnight.<a class="cite" href="#src-pqc">[3]</a></p>
+</div>
+<div class="card">
+<span class="label">The crucial nuance</span>
+<p>Both NIST and the tech coalition clarified that <strong>RSA-2048 has not been instantly broken</strong> and there is no immediate collapse of internet encryption. The real driver is <strong>“harvest now, decrypt later”</strong> combined with AI accelerating mathematical cryptanalysis ahead of the 2030s.<a class="cite" href="#src-nist">[4]</a></p>
+</div>
+</div>
+
+<p>For Hassabis, the advisory serves as real-time proof of his core thesis: the “foothills of the singularity” are no longer purely academic. When frontier labs privately alert intelligence agencies about AI-driven mathematical vulnerabilities, society is forced into emergency infrastructure upgrades years ahead of schedule.</p>
+</section>
+
+<section class="section" id="bio">
+<div class="eyebrow"><span class="badge mixed">Claim 3 · Mixed</span> &nbsp;Biotech &amp; Drug Discovery</div>
+<h2>AlphaFold’s 4M users, IsoDDE, and the ~90% clinical attrition wall</h2>
+<p>Hassabis’s credibility in biology rests on one of the undisputed triumphs of modern AI: <strong>AlphaFold</strong>. His claim that <em>“4 million researchers around the world use it”</em><a class="cite" href="#src-video">[1]</a> is corroborated by Google DeepMind’s 2026 public reporting.<a class="cite" href="#src-iso">[5]</a> Where the scrutiny intensifies is the leap from <em>structure prediction</em> to <em>approved human medicines</em> via Isomorphic Labs.</p>
+<p>In <strong>February 2026</strong>, Isomorphic Labs unveiled the <strong>Isomorphic Labs Drug Design Engine (IsoDDE)</strong>.<a class="cite" href="#src-iso">[5]</a> It moves well beyond AlphaFold 3:</p>
+<ul>
+<li><strong>Generalization:</strong> Isomorphic reports IsoDDE more than doubles AlphaFold 3’s accuracy on hard, generalization-heavy protein–ligand benchmarks outside the training distribution.</li>
+<li><strong>Affinity &amp; cryptic pockets:</strong> Predicts small-molecule binding affinities faster and more accurately than physics-based baselines, and locates cryptic binding pockets from amino-acid sequences alone.</li>
+<li><strong>Pharma validation:</strong> Partnerships with Novartis, Eli Lilly, and Johnson &amp; Johnson—alongside internal oncology and immunology pipelines advancing toward human trials.</li>
+</ul>
+<div class="callout rust">
+<p><strong>The hard wall Hassabis himself concedes:</strong> Across the pharmaceutical industry, roughly <strong>90% of drug candidates that enter Phase I clinical trials fail</strong>—most commonly due to unforeseen toxicity, poor ADME (Absorption, Distribution, Metabolism, Excretion), or lack of efficacy in humans.<a class="cite" href="#src-attrition">[6]</a> Hassabis candidly admits two bottlenecks: <em>“there’s not enough data yet”</em> for ADME and toxicity modeling, and speeding up human clinical trials/regulation is <em>“maybe harder.”</em> Compressing preclinical search by 10× saves perhaps 2–4 years at the front end, but cannot bypass multi-year human safety readouts.</p>
+</div>
+</section>
+
+<section class="section" id="rlvr">
+<div class="eyebrow"><span class="badge verified">Claim 4 · Strongly Backed</span> &nbsp;Technical Theory</div>
+<h2>Verifiable domains (RLVR), hypothesis generation, and “proof indigestion”</h2>
+<p>Hassabis’s sharpest technical argument in the conversation is his explanation for why math, coding, and games explode while biology and materials science lag: <strong>verifiability</strong>. In modern post-training parlance, he is describing <strong>RLVR (Reinforcement Learning with Verifiable Rewards)</strong>—where an automated checker (a compiler, Lean proof assistant, or game engine) supplies unlimited, un-gameable reward signals for synthetic self-play.</p>
+<p>His skepticism that today’s models have achieved “true invention” echoes two leading outside thinkers:</p>
+<ul>
+<li><strong>François Chollet (ARC framework):</strong> Argues that true general intelligence is not mastering optimization inside a fixed rule-space, but adapting efficiently with scarce data in novel environments. Asking the right question (framing the Riemann Hypothesis) is fundamentally harder than searching a formal proof tree for an answer.</li>
+<li><strong>Terence Tao (<em>Mathematics in the Age of AI</em>):</strong><a class="cite" href="#src-tao">[7]</a> Confirms that frontier models have flipped math from a <em>shortage of proofs</em> to an <em>abundance of them</em>—but highlights a bottleneck Hassabis did not dwell on: <strong>“proof indigestion.”</strong></li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 190" role="img" aria-label="Terence Tao's five-stage mathematical pipeline showing Generation and Verification supercharged by RLVR, contrasted with Exposition, Acceptance, and Canonicalization where human bandwidth creates proof indigestion.">
+<defs><marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="11.5" font-weight="600">
+<rect x="24" y="42" width="152" height="72" rx="9" fill="#dcf1ee" stroke="#0f766e" stroke-width="2"/>
+<text x="100" y="72" text-anchor="middle" fill="#0f766e">1. Generation</text>
+<text x="100" y="92" text-anchor="middle" font-size="10" font-weight="400" fill="#1c1a17">RLVR supercharges</text>
+<path d="M176 78 L200 78" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#arr-t)"/>
+
+<rect x="206" y="42" width="152" height="72" rx="9" fill="#dcf1ee" stroke="#0f766e" stroke-width="2"/>
+<text x="282" y="72" text-anchor="middle" fill="#0f766e">2. Verification</text>
+<text x="282" y="92" text-anchor="middle" font-size="10" font-weight="400" fill="#1c1a17">Lean / compilers check</text>
+<path d="M358 78 L382 78" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#arr-t)"/>
+
+<rect x="388" y="42" width="152" height="72" rx="9" fill="#fbe6dc" stroke="#b5471f" stroke-width="2"/>
+<text x="464" y="72" text-anchor="middle" fill="#b5471f">3. Exposition</text>
+<text x="464" y="92" text-anchor="middle" font-size="10" font-weight="400" fill="#1c1a17">human readability</text>
+<path d="M540 78 L564 78" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#arr-t)"/>
+
+<rect x="570" y="42" width="152" height="72" rx="9" fill="#fbe6dc" stroke="#b5471f" stroke-width="2"/>
+<text x="646" y="72" text-anchor="middle" fill="#b5471f">4. Acceptance</text>
+<text x="646" y="92" text-anchor="middle" font-size="10" font-weight="400" fill="#1c1a17">trust &amp; peer review</text>
+<path d="M722 78 L746 78" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#arr-t)"/>
+
+<rect x="752" y="42" width="144" height="72" rx="9" fill="#fff3d6" stroke="#8a5a00" stroke-width="2"/>
+<text x="824" y="72" text-anchor="middle" fill="#8a5a00">5. Canon</text>
+<text x="824" y="92" text-anchor="middle" font-size="10" font-weight="400" fill="#1c1a17">shared intuition</text>
+</g>
+<rect x="24" y="132" width="334" height="26" rx="5" fill="#0f766e" fill-opacity=".14"/>
+<text x="191" y="149" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">AUTOMATED — scales with compute</text>
+<rect x="388" y="132" width="508" height="26" rx="5" fill="#b5471f" fill-opacity=".14"/>
+<text x="642" y="149" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f">“PROOF INDIGESTION” — bottlenecked by human understanding</text>
+</svg>
+<figcaption><b>Terence Tao’s five-stage pipeline.</b> Even if AI solves formal conjectures effortlessly, opaque 1,000-page proofs do not automatically create human scientific understanding. That reinforces Hassabis’s broader claim that human scientists must remain interpreters and question-askers.</figcaption>
+</figure>
+</section>
+
+<section class="section" id="gov">
+<div class="eyebrow"><span class="badge evolving">Claim 5 · Evolving</span> &nbsp;AI Governance</div>
+<h2>From “CERN for AI” to a FINRA-style standards body</h2>
+<p>At MIT, Hassabis wistfully describes a “CERN-like” international collaboration where top minds check each other’s work. Yet his actual summer 2026 policy essay—<em>A Framework for Frontier AI and the Dawning of a New Age</em><a class="cite" href="#src-essay">[8]</a>—proposes something much more pragmatic and domestically grounded: a <strong>Frontier AI Standards Body modeled on FINRA</strong> (the Financial Industry Regulatory Authority).</p>
+<div class="grid2">
+<div class="card">
+<span class="label">How his proposed body works</span>
+<p>A federally overseen public-private partnership funded primarily by the AI industry. Frontier labs start with <strong>voluntary 30-day pre-release safety evaluations</strong>, maturing into mandatory compliance requirements before major-market deployment.<a class="cite" href="#src-essay">[8]</a></p>
+</div>
+<div class="card">
+<span class="label">The governance critique</span>
+<p>Critics note two structural tensions: (1) <strong>industry-funded self-regulation</strong> historically risks regulatory capture, favoring incumbents who can absorb compliance costs; and (2) it leaves the <strong>US–China race dynamic</strong> that Hassabis warns about completely unresolved outside Western markets.</p>
+</div>
+</div>
+<p>Notice the subtle handoff in his MIT talk: he asks <em>academia</em> to supply “10 times, 100 times more” work on neutral benchmarks and formal verification. That is a realistic division of labor—academia cannot outspend hyperscalers on pretraining—but only works if labs actually grant independent researchers meaningful, unredacted access to frontier models before release.</p>
+</section>
+
+<section class="section" id="mit">
+<div class="eyebrow"><span class="badge verified">Claim 6 · Verified</span> &nbsp;Institutions &amp; Leadership</div>
+<h2>MIT’s August 2026 AI report—and why Hassabis moved to Chair</h2>
+<p>When Kornbluth lamented “fundamental harm to our community in terms of the social contract” and drops in study groups and office hours, she was drawing directly on MIT’s landmark 38-page <strong><em>Report of MIT’s Ad Hoc Committee on AI Use in Teaching, Learning, and Research Training</em></strong> (August 2026).<a class="cite" href="#src-mit">[9]</a></p>
+
+<figure>
+<svg viewBox="0 0 920 200" role="img" aria-label="Bar chart of MIT August 2026 undergraduate AI survey: 90 percent worried about over-reliance on AI, 46 percent use LLMs daily, and only 25 percent feel MIT adequately prepares them to use AI professionally.">
+<text x="30" y="34" font-size="11" font-weight="600" fill="#5d564c" letter-spacing=".8">MIT UNDERGRADUATE AI SURVEY (AUG 2026 AD HOC COMMITTEE REPORT)</text>
+<!-- 90% -->
+<text x="30" y="70" font-size="12" font-weight="600" fill="#1c1a17">Worried about over-reliance on AI</text>
+<rect x="330" y="54" width="520" height="24" rx="5" fill="#efe7d9"/>
+<rect x="330" y="54" width="468" height="24" rx="5" fill="#b5471f"/>
+<text x="808" y="71" font-size="12.5" font-weight="700" fill="#b5471f">90%</text>
+<!-- 46% -->
+<text x="30" y="114" font-size="12" font-weight="600" fill="#1c1a17">Use LLMs daily</text>
+<rect x="330" y="98" width="520" height="24" rx="5" fill="#efe7d9"/>
+<rect x="330" y="98" width="239" height="24" rx="5" fill="#5b3fb8"/>
+<text x="580" y="115" font-size="12.5" font-weight="700" fill="#5b3fb8">46%</text>
+<!-- 25% -->
+<text x="30" y="158" font-size="12" font-weight="600" fill="#1c1a17">Feel MIT prepares them for AI</text>
+<rect x="330" y="142" width="520" height="24" rx="5" fill="#efe7d9"/>
+<rect x="330" y="142" width="130" height="24" rx="5" fill="#0f766e"/>
+<text x="470" y="159" font-size="12.5" font-weight="700" fill="#0f766e">25%</text>
+<text x="30" y="188" font-size="10.2" fill="#5d564c">Report core finding: “AI can allow students to bypass learning.” Recommended shift: oral exams, in-class collaboration, portfolios, explicit per-course AI policies.</text>
+</svg>
+<figcaption><b>The reliance paradox.</b> Students are adopting AI rapidly while overwhelmingly fearing they are hollowing out their own skills. Kornbluth’s “of humans, by humans, in support of human flourishing” framing aligns directly with Hassabis’s forecast that residential community and human connection will grow in scarcity value.</figcaption>
+</figure>
+
+<p>Finally, Hassabis’s personal timeline matches public filings: in <strong>August 2026</strong>, Alphabet reorganized its AI leadership so Hassabis stepped back from day-to-day CEO duties at Google DeepMind to become <strong>Chair of Google DeepMind and Chief Scientist of Alphabet</strong> (while remaining CEO of Isomorphic Labs), with <strong>Koray Kavukcuoglu</strong> assuming day-to-day operational leadership as SVP of Google DeepMind.<a class="cite" href="#src-chair">[10]</a> That structural move explains the tone of the MIT talk: less product pitch, more statesmanlike reflection on science, governance, and the long horizon.</p>
+</section>
+
+<section class="section" id="unresolved">
+<div class="eyebrow">Limits &amp; open questions</div>
+<h2>What remains unresolved after December 2026</h2>
+<div class="callout teal">
+<p><strong>1. Classified details of PP-26-4956:</strong> Neither the NSA nor the 8 tech signatories publicly released which exact cryptographic primitives or AI techniques triggered the December 2, 2026 advisory.</p>
+<p><strong>2. Isomorphic Labs human trial readouts:</strong> While IsoDDE excels on computational benchmarks, independent validation will only arrive when AI-designed candidates actually enter and survive Phase I/II human clinical trials.</p>
+<p><strong>3. Productivity diffusion vs. capability spikes:</strong> Whether macro GDP growth stays near Acemoglu’s ~1–1.5% decade estimate or breaks out toward Hassabis’s 10× transformation depends on organizational adoption, regulation, and labor reallocation—variables AI models alone cannot dictate.</p>
+<p><strong>4. Global governance enforcement:</strong> How a FINRA-style national standards body coordinates with—or prevents regulatory arbitrage against—international labs amid heightened US–China fragmentation remains an open design problem.</p>
+</div>
+</section>
+
+<section class="section" id="sources">
+<div class="eyebrow">Primary sources &amp; citations</div>
+<h2>References</h2>
+<ul class="source-list">
+<li id="src-video"><a href="https://www.youtube.com/watch?v=G7MF3xXwti8" target="_blank" rel="noopener">[1] McGovern Institute (MIT) — Demis Hassabis in Conversation with MIT President Sally Kornbluth ↗</a><p>Recorded Dec 3, 2026; uploaded Dec 8, 2026 (48:14). Manual English captions verified across all 10 YouTube chapters.</p></li>
+<li id="src-acemoglu"><a href="https://mitsloan.mit.edu/ideas-made-to-matter/a-new-look-economics-ai" target="_blank" rel="noopener">[2] Daron Acemoglu (MIT) — The Simple Macroeconomics of AI &amp; Power and Progress ↗</a><p>Task-based estimates projecting +0.5–0.7% TFP, ~1–1.5% GDP, and ~5% cost-effective task automation over a 10-year horizon.</p></li>
+<li id="src-pqc"><a href="https://www.aljazeera.com/news/2026/12/3/us-agencies-tech-giants-issue-urgent-post-quantum-cryptography-warning" target="_blank" rel="noopener">[3] NSA/CISA/ONCD Advisory PP-26-4956 &amp; Joint Tech Statement (Dec 2–3, 2026) ↗</a><p>Immediate actions to push toward post-quantum cryptography following private frontier AI lab disclosures.</p></li>
+<li id="src-nist"><a href="https://www.nist.gov/" target="_blank" rel="noopener">[4] NIST Clarification on Post-Quantum Migration Timelines ↗</a><p>Confirmed RSA-2048 is not instantaneously broken while emphasizing “harvest now, decrypt later” risk.</p></li>
+<li id="src-iso"><a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener">[5] Isomorphic Labs — IsoDDE Launch &amp; Benchmarks (February 2026) ↗</a><p>Unified drug design engine reporting &gt;2× generalization improvement over AlphaFold 3, binding affinity, and cryptic pocket detection.</p></li>
+<li id="src-attrition"><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">[6] Clinical Trial Attrition &amp; ADME/Toxicity Literature (PubMed / NIH) ↗</a><p>Industry-wide ~90% clinical attrition rate from Phase I to approval, heavily driven by toxicity, pharmacokinetics, and lack of human efficacy.</p></li>
+<li id="src-tao"><a href="https://mathstodon.xyz/@tao" target="_blank" rel="noopener">[7] Terence Tao — Mathematics in the Age of AI / Five-Stage Pipeline ↗</a><p>Frameworks on RLVR, proof abundance vs. “proof indigestion,” and human exposition/acceptance bottlenecks.</p></li>
+<li id="src-essay"><a href="https://deepmind.google/" target="_blank" rel="noopener">[8] Demis Hassabis — A Framework for Frontier AI and the Dawning of a New Age (2026) ↗</a><p>Essay introducing “foothills of the singularity” and proposing a FINRA-style Frontier AI Standards Body with 30-day pre-release reviews.</p></li>
+<li id="src-mit"><a href="https://news.mit.edu/" target="_blank" rel="noopener">[9] Report of MIT’s Ad Hoc Committee on AI Use in Teaching, Learning, and Research Training (August 2026) ↗</a><p>38-page report with President Sally Kornbluth’s open letter; 46% daily LLM use, 90% over-reliance concern, 25% feeling prepared.</p></li>
+<li id="src-chair"><a href="https://deepmind.google/about/" target="_blank" rel="noopener">[10] Alphabet / Google DeepMind Leadership Restructuring (August 2026) ↗</a><p>Demis Hassabis named Chair of Google DeepMind &amp; Chief Scientist of Alphabet; Koray Kavukcuoglu assumed SVP operational role.</p></li>
+</ul>
+<div class="footer">Standalone local HTML deep-research companion to <a href="2026-12-20-demis-hassabis-mit-explainer.html">2026-12-20-demis-hassabis-mit-explainer.html</a>. Prepared December 20, 2026.</div>
+</main>
+</div>
+
+<script>
+(function(){
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.width=(p*100)+'%';},{passive:true});
+  const navLinks=[...document.querySelectorAll('.rail nav a')];
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));
+      }
+    });
+  },{rootMargin:'-20% 0px -65% 0px'});
+  document.querySelectorAll('main section[id]').forEach(s=>obs.observe(s));
+})();
+</script>
+</body></html>

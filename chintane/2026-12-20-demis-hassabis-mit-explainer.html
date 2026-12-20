@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foothills of the Singularity: Demis Hassabis at MIT | Visual Explainer</title>
+<meta name="description" content="A visual, plain-English explainer of Demis Hassabis's December 2026 conversation with MIT President Sally Kornbluth at the McGovern Institute: DeepMind's 20-year thesis, verifiable science, AI governance, Isomorphic Labs, and the human social contract.">
+<style>
+:root{--paper:#f7f2e9;--white:#fffdf9;--ink:#1c1a17;--muted:#5d564c;--line:#dcd3c4;--soft:#efe7d9;--c1:#0f766e;--c1-soft:#dcf1ee;--c2:#b5471f;--c2-soft:#fbe6dc;--c3:#5b3fb8;--c3-soft:#e9e2fa;--gold:#8a5a00;--gold-soft:#fff3d6;--radius:12px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.75 'Avenir Next',Avenir,'Segoe UI',Arial,sans-serif}a{color:var(--c1);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}h1,h2,h3,h4,p{margin-top:0}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.025em;line-height:1.18}h1{font-size:clamp(2.25rem,4.3vw,3.9rem);margin-bottom:20px;max-width:920px}h2{font-size:2rem;margin-bottom:16px}h3{font-size:1.1rem;line-height:1.4;margin-bottom:8px}h4{font-size:.98rem;margin-bottom:6px}p{margin-bottom:17px}strong{font-weight:650}small,.small{font-size:.88rem;color:var(--muted)}
+.eyebrow,.label{font:600 .78rem/1.5 'SFMono-Regular',Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}.eyebrow{color:var(--c2);margin-bottom:15px}
+.layout{display:grid;grid-template-columns:266px minmax(0,1fr)}.rail{background:var(--ink);color:#fff;position:sticky;top:0;height:100vh;overflow:auto;padding:30px 22px}.brand{font-family:Georgia,serif;font-size:1.45rem;line-height:1.2;padding-bottom:20px;border-bottom:1px solid #4a443c}.rail .label{color:#d8cdb8;display:block;margin:24px 0 10px}.rail a{display:block;text-decoration:none;color:#ece5d8;font-size:.88rem;line-height:1.45;padding:7px 9px;border-radius:5px}.rail a:hover,.rail a.active{background:#3a342c;color:#fff}.rail a span{font:.74rem Consolas,monospace;display:block;color:#b8ad98;margin-bottom:3px}.rail .nav-main{font-size:.98rem;color:#fff}.rail-footer{margin-top:25px;border-top:1px solid #4a443c;padding-top:16px;font-size:.78rem;color:#d8cdb8}.rail-footer a{display:inline;padding:0;color:#f3c98b;text-decoration:underline;font-size:.78rem}
+.content{max-width:1260px;width:100%;padding:46px 5vw 65px}.hero .lede{font-size:1.17rem;max-width:820px;color:#3b352d}.meta{display:flex;gap:9px 22px;flex-wrap:wrap;margin-bottom:24px;font-size:.87rem;color:var(--muted)}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.button{padding:9px 15px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:7px;text-decoration:none;font-size:.88rem;line-height:1.5}.button.primary{background:var(--c2);color:#fff;border-color:var(--c2)}.button:hover{border-color:var(--c2)}
+.section{margin-top:56px;scroll-margin-top:20px}.intro{max-width:800px;color:var(--muted)}.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:25px}.panel p:last-child{margin-bottom:0}
+.note{border-left:3px solid var(--gold);padding:12px 18px;background:var(--gold-soft);margin:22px 0;font-size:.94rem;border-radius:0 8px 8px 0}.note p:last-child{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat{border:1px solid var(--line);border-radius:9px;padding:17px;background:var(--white)}.stat strong{display:block;font:400 1.75rem/1.2 Georgia,serif;margin-bottom:8px}.stat span{font-size:.84rem;line-height:1.5;display:block;color:var(--muted)}
+.badge{display:inline-block;font-size:.76rem;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:5px;background:var(--soft);color:var(--ink)}.badge.c1{background:var(--c1-soft);color:var(--c1)}.badge.c2{background:var(--c2-soft);color:var(--c2)}.badge.c3{background:var(--c3-soft);color:var(--c3)}.badge.gold{background:var(--gold-soft);color:var(--gold)}
+figure{margin:26px 0;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 14px}figure svg{display:block;width:100%;max-width:100%;height:auto;color:var(--ink)}figcaption{font-size:.9rem;color:var(--muted);margin-top:12px;line-height:1.55;max-width:92ch}figcaption b{color:var(--ink)}
+.civs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}.civ{background:var(--white);border:1px solid var(--line);border-top:5px solid;border-radius:10px;padding:20px 20px 16px;text-decoration:none;color:var(--ink);display:block}.civ:hover{border-color:var(--ink);border-top-color:inherit}.civ.c1{border-top-color:var(--c1)}.civ.c2{border-top-color:var(--c2)}.civ.c3{border-top-color:var(--c3)}.civ .label{display:block;margin-bottom:8px}.civ.c1 .label{color:var(--c1)}.civ.c2 .label{color:var(--c2)}.civ.c3 .label{color:var(--c3)}.civ h3{font-family:Georgia,serif;font-weight:400;font-size:1.32rem}.civ p{font-size:.93rem;margin-bottom:8px;color:#3b352d}.civ .end{font-size:.84rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--white);margin:22px 0}.split>div{padding:25px}.split>div+div{background:var(--soft);border-left:1px solid var(--line)}.split .label{display:block;margin-bottom:12px}.split p:last-child,.split ul:last-child{margin-bottom:0}.split ul{padding-left:19px;margin:0;font-size:.95rem}.split li{margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:22px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:22px 0}.card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:22px}.card .label{display:block;margin-bottom:8px;color:var(--c2)}.card p{font-size:.95rem}.card p:last-child{margin-bottom:0}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}blockquote{margin:0;padding:16px 20px;background:var(--soft);border-radius:8px;font-size:.96rem;line-height:1.6;border-left:3px solid var(--c2)}blockquote.c1{border-left-color:var(--c1);background:var(--c1-soft)}blockquote.c3{border-left-color:var(--c3);background:var(--c3-soft)}blockquote.gold{border-left-color:var(--gold);background:var(--gold-soft)}blockquote cite{display:block;font-style:normal;font-size:.8rem;color:var(--muted);margin-top:8px}
+.timeline{border-left:2px solid var(--line);padding-left:26px;margin:22px 0 0 8px}.event{position:relative;margin-bottom:24px}.event:before{content:'';position:absolute;left:-33px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}.event.c1:before{background:var(--c1)}.event.c2:before{background:var(--c2)}.event.c3:before{background:var(--c3)}.event .label{display:block;margin-bottom:5px;color:var(--muted)}.event p{max-width:85ch;margin-bottom:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--white);margin:22px 0}table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem;min-width:650px}th{font-size:.82rem;color:#3b352d;background:var(--soft)}th,td{padding:15px 18px;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child{width:24%;font-weight:600}
+.glossary{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}.glossary div{padding:16px 0;border-bottom:1px solid var(--line)}dt{font-weight:650;font-size:.96rem;margin-bottom:5px}dd{margin:0;font-size:.93rem;color:#3b352d}
+.source-list{list-style:none;padding:0}.source-list li{margin:18px 0;padding-bottom:16px;border-bottom:1px solid var(--line)}.source-list a{font-weight:600}.source-list p{font-size:.9rem;margin:5px 0;color:var(--muted)}
+.companion{display:grid;grid-template-columns:1.2fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--white);margin:22px 0}.companion>div{padding:26px}.companion>div+div{background:var(--ink);color:#f3eee4}.companion h3{font-family:Georgia,serif;font-weight:400;font-size:1.5rem}.companion ul{padding-left:20px;font-size:.93rem;margin:0 0 14px}.companion .button{display:inline-block;margin-top:6px}.companion>div+div .button{background:#f3c98b;color:var(--ink);border-color:#f3c98b}.companion>div+div .label{color:#f3c98b}
+.footer{font-size:.83rem;color:var(--muted);margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.skip{position:absolute;left:280px;top:-100px;background:white;padding:10px;z-index:10}.skip:focus{top:10px}#progress{position:fixed;top:0;left:0;height:3px;background:var(--c2);z-index:20;width:0}
+.replay{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:22px 0}.replay-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}.replay-head .label{color:var(--c2)}.replay-head strong{font-family:Georgia,serif;font-weight:400;font-size:1.3rem;line-height:1.3}.replay input[type=range]{width:100%;accent-color:var(--c2);margin:8px 0 2px}.replay-ticks{display:flex;justify-content:space-between;font:.72rem Consolas,'SFMono-Regular',monospace;color:var(--muted);margin-bottom:12px}.replay-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.chip{border:1px solid var(--line);background:var(--white);border-radius:20px;padding:5px 12px;font-size:.84rem;color:var(--ink);line-height:1.4}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.play{border-color:var(--c2);color:var(--c2);font-weight:600}
+.replay svg{display:block;width:100%;height:auto;color:var(--ink);background:var(--paper);border-radius:9px}
+.replay .track{fill:none;stroke:var(--c2);stroke-width:2.4;stroke-dasharray:6 8;stroke-linecap:round;opacity:.14;transition:opacity .45s,stroke .45s}.replay .track.on{opacity:1}.replay .track.teal{stroke:var(--c1)}.replay .track.purple{stroke:var(--c3)}
+.replay .node{transition:opacity .45s}.replay .node rect{transition:fill .45s,stroke .45s}.replay .node.dim{opacity:.42}.replay .node.hot rect{fill:var(--c2-soft);stroke:var(--c2)}.replay .node.hot-teal rect{fill:var(--c1-soft);stroke:var(--c1)}.replay .node.hot-purple rect{fill:var(--c3-soft);stroke:var(--c3)}
+.replay-caption{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.replay-caption>div{background:var(--soft);border-radius:8px;padding:12px 16px;font-size:.92rem;line-height:1.55;min-height:92px}.replay-caption .label{display:block;margin-bottom:5px;color:var(--c2)}.replay-caption>div+div .label{color:var(--c1)}.replay-caption p{margin:0}
+@media(prefers-reduced-motion:no-preference){.replay .track.on{animation:rp-flow 3.6s linear infinite}}@keyframes rp-flow{to{stroke-dashoffset:-56px}}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.rail{padding:25px 14px}.content{padding:32px 30px}.stats,.civs,.grid3{grid-template-columns:1fr 1fr}.grid2,.quotes{grid-template-columns:1fr}}
+@media(max-width:760px){.layout{display:block}.rail{position:static;height:auto;padding:18px 22px}.rail .brand{border:0;padding:0}.rail nav,.rail-footer{display:none}.content{padding:27px 20px 40px}.section{margin-top:40px}h2{font-size:1.75rem}.stats,.civs,.grid3,.split,.companion,.glossary,.replay-caption{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--line)}figure{padding:14px 12px 10px}.skip{left:10px}}
+@media print{.rail,#progress,.actions,.skip,.replay-presets,.replay input{display:none}.layout{display:block}.content{padding:0;max-width:none}figure,.card,.civ,.panel{break-inside:avoid}.replay .track.on{animation:none}}
+</style></head><body><div id="progress" aria-hidden="true"></div><a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside class="rail"><div class="brand"><a href="/chintane/" style="color:#f3c98b;font:600 .72rem/1.4 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:inline-block;padding:0;margin-bottom:10px">← Chintane</a><br>MIT<br>field notes.</div><nav aria-label="Explainer contents">
+<span class="label">Get oriented</span>
+<a class="nav-main" href="#glance">The talk in one picture</a>
+<a class="nav-main" href="#replay">Replay the 20-year arc</a>
+<a class="nav-main" href="#timeline">All 10 chapters</a>
+<span class="label">Core arguments</span>
+<a href="#science"><span>Ch. 6 &amp; 9</span>1 · AlphaFold &amp; drug design</a>
+<a href="#verifiable"><span>Ch. 7</span>2 · Verifiable vs. physical science</a>
+<a href="#speed"><span>Ch. 5 &amp; 8</span>3 · The 10× speed gap</a>
+<a href="#agi"><span>Ch. 7</span>4 · Why we aren't at AGI yet</a>
+<a href="#governance"><span>Ch. 5 &amp; 9</span>5 · Risks, CERN &amp; leadership</a>
+<span class="label">Go deeper</span>
+<a class="nav-main" href="#quotes">Key verbatim quotes</a>
+<a class="nav-main" href="#glossary">Plain-English glossary</a>
+<a class="nav-main" href="#companion">Deep research long read</a>
+<a class="nav-main" href="#sources">Sources &amp; method</a>
+</nav><div class="rail-footer">McGovern Institute · MIT<br>December 3, 2026<br><a href="2026-12-20-demis-hassabis-mit-deep-research.html">Read the deep-research analysis →</a></div></aside>
+
+<main class="content" id="main">
+<header class="hero" id="top">
+<div class="eyebrow">AI &amp; Science / Governance / MIT McGovern Institute</div>
+<h1>“We are in the foothills of the singularity.” Demis Hassabis at MIT.</h1>
+<p class="lede">A visual, plain-English explainer of Sir Demis Hassabis’s 48-minute conversation with MIT President Sally Kornbluth (December 2026). It maps his 20-year bet on AGI, why language arrived like “oil in the ground,” where verifiable AI hits a wall in biology and physics, and how society adapts to a century of change compressed into a decade.</p>
+<div class="meta"><span>Event recorded December 3, 2026 (Kresge Auditorium)</span><span>Published December 8, 2026 · 48:14</span><span>Moderated by MIT President Sally Kornbluth</span></div>
+<div class="actions">
+<a class="button primary" href="#glance">Start with the one-picture map ↓</a>
+<a class="button" href="#replay">Explore the 20-year arc ↓</a>
+<a class="button" href="2026-12-20-demis-hassabis-mit-deep-research.html">Read the deep-research long read →</a>
+<a class="button" href="https://www.youtube.com/watch?v=G7MF3xXwti8" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+</div>
+</header>
+
+<section class="section" id="glance">
+<div class="eyebrow">The talk in one picture</div>
+<h2>One 20-year thesis, one surprise detour,<br>and a race between breakthroughs and guardrails.</h2>
+<p class="intro">Hassabis’s conversation covers games, neuroscience, drug discovery, math, cryptography, universities, and space exploration—yet all of it hangs on a single causal chain from 2010 to 2036.</p>
+
+<figure>
+<svg viewBox="0 0 1000 320" role="img" aria-label="Diagram of Hassabis's core thesis from 2010 to the 2030s. Step 1: Solve intelligence using neuroscience, neural networks, and reinforcement learning. Surprise detour: Language and transformers plus internet data triggered an early commercial race while international institutions weakened. Now standing in the foothills of the singularity, the story forks into two outcomes: risks of misuse and misalignment versus a new golden age of science, medicine, and climate solutions.">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<!-- Row labels -->
+<g font-size="10.5" fill="currentColor" opacity=".6" font-weight="600" letter-spacing="1">
+<text x="30" y="26">2010 · ORIGIN THESIS</text>
+<text x="305" y="26">2017–2026 · THE SURPRISE</text>
+<text x="580" y="26">DEC 2026 · INFLECTION</text>
+<text x="800" y="26">2030s · TWO PATHS</text>
+</g>
+<!-- Box 1 -->
+<rect x="28" y="68" width="215" height="168" rx="10" fill="#dcf1ee" stroke="#0f766e" stroke-width="2"/>
+<text x="135" y="98" text-anchor="middle" font-weight="600" font-size="13" fill="#0f766e">DeepMind’s 20-Year Bet</text>
+<text x="135" y="124" text-anchor="middle" font-size="11.5" fill="#1c1a17">Step 1: Solve intelligence</text>
+<text x="135" y="143" text-anchor="middle" font-size="11.5" fill="#1c1a17">Step 2: Solve everything else</text>
+<line x1="56" y1="162" x2="214" y2="162" stroke="#0f766e" stroke-opacity=".35"/>
+<text x="135" y="183" text-anchor="middle" font-size="10.5" fill="#5d564c">Brain inspiration (MIT/Harvard)</text>
+<text x="135" y="199" text-anchor="middle" font-size="10.5" fill="#5d564c">+ RL &amp; neural networks</text>
+<text x="135" y="215" text-anchor="middle" font-size="10.5" fill="#5d564c">+ scaling GPUs / accelerators</text>
+<!-- Arrow 1->2 -->
+<path d="M243 152 L292 152" stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+<!-- Box 2 -->
+<rect x="298" y="48" width="228" height="208" rx="10" fill="#fff3d6" stroke="#8a5a00" stroke-width="2"/>
+<text x="412" y="76" text-anchor="middle" font-weight="600" font-size="13" fill="#8a5a00">“Oil in the Ground”</text>
+<text x="412" y="100" text-anchor="middle" font-size="11" fill="#1c1a17">Language proved easier than</text>
+<text x="412" y="116" text-anchor="middle" font-size="11" fill="#1c1a17">expected; internet text was waiting</text>
+<rect x="318" y="132" width="188" height="46" rx="6" fill="#fffdf9" stroke="#8a5a00" stroke-opacity=".5"/>
+<text x="412" y="151" text-anchor="middle" font-size="10.5" font-weight="600" fill="#8a5a00">Transformers + RLHF</text>
+<text x="412" y="167" text-anchor="middle" font-size="10" fill="#5d564c">chatbots → commercial boom</text>
+<rect x="318" y="188" width="188" height="52" rx="6" fill="#fbe6dc" stroke="#b5471f" stroke-opacity=".7"/>
+<text x="412" y="207" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f">Commercial &amp; Geopolitical Race</text>
+<text x="412" y="222" text-anchor="middle" font-size="10" fill="#5d564c">labs + US/China compete</text>
+<text x="412" y="234" text-anchor="middle" font-size="10" fill="#5d564c">while UN-era norms weaken</text>
+<!-- Arrow 2->3 -->
+<path d="M526 152 L572 152" stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+<!-- Box 3 -->
+<rect x="578" y="78" width="170" height="148" rx="10" fill="#e9e2fa" stroke="#5b3fb8" stroke-width="2"/>
+<text x="663" y="110" text-anchor="middle" font-weight="600" font-size="13" fill="#5b3fb8">Foothills</text>
+<text x="663" y="130" text-anchor="middle" font-weight="600" font-size="13" fill="#5b3fb8">of Singularity</text>
+<line x1="600" y1="146" x2="726" y2="146" stroke="#5b3fb8" stroke-opacity=".35"/>
+<text x="663" y="168" text-anchor="middle" font-size="10.5" fill="#1c1a17">10× Industrial Rev.</text>
+<text x="663" y="184" text-anchor="middle" font-size="10.5" fill="#1c1a17">at 10× the speed</text>
+<text x="663" y="206" text-anchor="middle" font-size="9.5" fill="#5d564c">(math · crypto · drugs)</text>
+<!-- Fork arrows -->
+<path d="M748 124 C770 124, 772 95, 796 95" stroke="#b5471f" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+<path d="M748 180 C770 180, 772 215, 796 215" stroke="#0f766e" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+<!-- Path A -->
+<rect x="802" y="48" width="174" height="92" rx="9" fill="#fbe6dc" stroke="#b5471f" stroke-width="1.8"/>
+<text x="889" y="72" text-anchor="middle" font-weight="600" font-size="11.5" fill="#b5471f">If rushed poorly</text>
+<text x="889" y="92" text-anchor="middle" font-size="10.5" fill="#1c1a17">• Misuse by bad actors</text>
+<text x="889" y="108" text-anchor="middle" font-size="10.5" fill="#1c1a17">• Misaligned autonomous goals</text>
+<text x="889" y="124" text-anchor="middle" font-size="10.5" fill="#1c1a17">• Broken social contract</text>
+<!-- Path B -->
+<rect x="802" y="166" width="174" height="98" rx="9" fill="#dcf1ee" stroke="#0f766e" stroke-width="1.8"/>
+<text x="889" y="190" text-anchor="middle" font-weight="600" font-size="11.5" fill="#0f766e">If steered safely</text>
+<text x="889" y="210" text-anchor="middle" font-size="10.5" fill="#1c1a17">• Virtual cell &amp; cured diseases</text>
+<text x="889" y="226" text-anchor="middle" font-size="10.5" fill="#1c1a17">• Fusion, batteries, climate</text>
+<text x="889" y="242" text-anchor="middle" font-size="10.5" fill="#1c1a17">• New golden age of wonder</text>
+<text x="500" y="298" text-anchor="middle" font-size="10.5" opacity=".7" fill="currentColor">Key variable: “Give ourselves enough time” — building independent benchmarks, verification, economics, and philosophy in real time.</text>
+</svg>
+<figcaption><b>The talk’s spine.</b> Hassabis planned for a slow scientific “CERN-like” climb toward AGI. Instead, cheap language scaling and pre-existing internet text turned AI into a commercial race before global governance matured. His move from DeepMind CEO to Chair reflects his belief that humanity now needs strategy, science, and guardrails more than product scaling alone.</figcaption>
+</figure>
+
+<div class="civs">
+<a class="civ c1" href="#science"><span class="label">Pillar 1 · Science &amp; Health</span><h3>Build the ultimate tool for science</h3><p>AlphaFold opened 3D protein structures to 4 million researchers. Isomorphic Labs now targets small-molecule design, ADME/toxicity prediction, and eventually a simulated “virtual cell.”</p><div class="end">Bottleneck: wet-lab validation data and clinical/regulatory timelines.</div></a>
+<a class="civ c2" href="#governance"><span class="label">Pillar 2 · Safety &amp; Speed</span><h3>Manage misuse and misalignment</h3><p>Because AI can figure things out on its own, capability and danger rise together. The commercial race—layered atop US–China rivalry—leaves less time for careful scientific checking.</p><div class="end">Call to action: neutral academic benchmarking, formal verification, and standards bodies.</div></a>
+<a class="civ c3" href="#speed"><span class="label">Pillar 3 · Human Purpose</span><h3>Ask the questions, supply the taste</h3><p>Natural language has become the new programming language. Humans still hold the edge in framing hypotheses, evaluating taste and soul, and sustaining real-world community.</p><div class="end">Forecast: a renaissance in philosophy, game theory, theology, live events, and campus life.</div></a>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>10× / 10×</strong><span>Hassabis’s estimate: 10× the Industrial Revolution’s impact in 1/10 the time (~10 yrs vs. 100 yrs)</span></div>
+<div class="stat"><strong>4M+</strong><span>Researchers worldwide using open-sourced AlphaFold structures and data</span></div>
+<div class="stat"><strong>~20 yrs</strong><span>His 2010 timeline for AGI—he says DeepMind is “nearly 20 years later, still on track”</span></div>
+<div class="stat"><strong>15 → 1</strong><span>Team size shift: <em>Theme Park</em> took 15 people &amp; 18 months; today one designer with taste can prototype it</span></div>
+</div>
+
+<div class="note"><strong>How to read this page.</strong> Every claim, quote, and timestamp below comes directly from the manual English transcript of the December 3, 2026 McGovern Institute event (48:14). For independent fact-checking, economic counter-arguments, and December 2026 context (including the NSA post-quantum cryptography warning and MIT’s AI report), jump to the <a href="2026-12-20-demis-hassabis-mit-deep-research.html">deep-research long read</a>.</div>
+</section>
+
+<section class="section" id="replay">
+<div class="eyebrow">Interactive · Hassabis’s 20-year mental model</div>
+<h2>Step through the five eras he describes</h2>
+<p class="intro">Drag the slider or press play to compare what Hassabis <em>originally expected</em> against what <em>actually unfolded</em> at each stage from his MIT postdoc to the 2030s.</p>
+
+<div class="replay" id="rp">
+<div class="replay-head"><span class="label" id="rp-date">Era 1 · 2009–2010</span><strong id="rp-title">The MIT postdoc &amp; London attic thesis</strong></div>
+<input type="range" id="rp-range" min="0" max="4" step="1" value="0" aria-label="Era of Hassabis's AI arc">
+<div class="replay-ticks" aria-hidden="true"><span>2009–10</span><span>2016–20</span><span>2022–26</span><span>Dec 2026</span><span>2030s</span></div>
+<div class="replay-presets" role="group" aria-label="Jump to an era">
+<button class="chip play" id="rp-play" type="button">▶ Play</button>
+<button class="chip" type="button" data-go="0">Foundations</button>
+<button class="chip" type="button" data-go="1">Games → Proteins</button>
+<button class="chip" type="button" data-go="2">Oil in the ground</button>
+<button class="chip" type="button" data-go="3">Crypto &amp; Chair</button>
+<button class="chip" type="button" data-go="4">Next golden age</button>
+</div>
+<svg viewBox="0 0 1000 280" role="img" aria-label="Interactive five-stage flow from Foundations to Language Shortcut to Verifiable Science to Governance Test to 2030s Horizon">
+<path class="track" id="tr0" d="M180 140 L235 140"/>
+<path class="track teal" id="tr1" d="M385 140 L440 140"/>
+<path class="track" id="tr2" d="M590 140 L645 140"/>
+<path class="track purple" id="tr3" d="M795 140 L840 140"/>
+<g class="node" id="nd0"><rect x="30" y="75" width="150" height="130" rx="10" fill="#fffdf9" stroke="currentColor" stroke-width="1.6"/><text x="105" y="108" text-anchor="middle" font-size="11" font-weight="600" letter-spacing=".8">2009–2010</text><text x="105" y="132" text-anchor="middle" font-size="12.5" font-weight="600">Neuro + RL</text><text x="105" y="154" text-anchor="middle" font-size="10.5" opacity=".75">Building 46, MIT</text><text x="105" y="172" text-anchor="middle" font-size="10.5" opacity=".75">Russell Sq. attic</text></g>
+<g class="node" id="nd1"><rect x="235" y="75" width="150" height="130" rx="10" fill="#fffdf9" stroke="currentColor" stroke-width="1.6"/><text x="310" y="108" text-anchor="middle" font-size="11" font-weight="600" letter-spacing=".8">2016–2021</text><text x="310" y="132" text-anchor="middle" font-size="12.5" font-weight="600">AlphaGo → Fold</text><text x="310" y="154" text-anchor="middle" font-size="10.5" opacity=".75">Self-play search</text><text x="310" y="172" text-anchor="middle" font-size="10.5" opacity=".75">50-yr protein gap</text></g>
+<g class="node" id="nd2"><rect x="440" y="75" width="150" height="130" rx="10" fill="#fffdf9" stroke="currentColor" stroke-width="1.6"/><text x="515" y="108" text-anchor="middle" font-size="11" font-weight="600" letter-spacing=".8">2022–2026</text><text x="515" y="132" text-anchor="middle" font-size="12.5" font-weight="600">LLM Boom</text><text x="515" y="154" text-anchor="middle" font-size="10.5" opacity=".75">Chatbots arrive early</text><text x="515" y="172" text-anchor="middle" font-size="10.5" opacity=".75">Commercial race</text></g>
+<g class="node" id="nd3"><rect x="645" y="75" width="150" height="130" rx="10" fill="#fffdf9" stroke="currentColor" stroke-width="1.6"/><text x="720" y="108" text-anchor="middle" font-size="11" font-weight="600" letter-spacing=".8">DEC 2026</text><text x="720" y="132" text-anchor="middle" font-size="12.5" font-weight="600">Foothills</text><text x="720" y="154" text-anchor="middle" font-size="10.5" opacity=".75">PQC warning + math</text><text x="720" y="172" text-anchor="middle" font-size="10.5" opacity=".75">Moves to Chair role</text></g>
+<g class="node" id="nd4"><rect x="840" y="75" width="130" height="130" rx="10" fill="#fffdf9" stroke="currentColor" stroke-width="1.6"/><text x="905" y="108" text-anchor="middle" font-size="11" font-weight="600" letter-spacing=".8">2030s</text><text x="905" y="132" text-anchor="middle" font-size="12.5" font-weight="600">New Era</text><text x="905" y="154" text-anchor="middle" font-size="10.5" opacity=".75">Virtual cell · fusion</text><text x="905" y="172" text-anchor="middle" font-size="10.5" opacity=".75">Human agency</text></g>
+<text x="500" y="250" text-anchor="middle" font-size="10.5" opacity=".7" id="rp-foot">Click any button or drag the slider to compare Hassabis’s 2010 expectations with real-world outcomes.</text>
+</svg>
+<div class="replay-caption">
+<div><span class="label">What Hassabis expected</span><p id="rp-expect">He pitched VCs on “Step 1: solve intelligence, Step 2: solve everything else”—expecting a quiet, 20-year Apollo-style research project inside labs.</p></div>
+<div><span class="label">What actually happened</span><p id="rp-actual">DeepMind was founded in London after his joint Harvard/MIT postdoc debating symbolic AI skeptics like Patrick Winston and Rodney Brooks across the road at CSAIL.</p></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="timeline">
+<div class="eyebrow">Full chapter map · 48:14</div>
+<h2>All 10 chapters of the MIT conversation</h2>
+<p class="intro">Colours indicate each chapter’s main theme: <span class="badge c1">Science &amp; origins</span> <span class="badge c2">Risk &amp; governance</span> <span class="badge c3">Society &amp; future</span>.</p>
+<div class="timeline">
+<div class="event c1"><span class="label">01 · 00:00–03:11 · Introduction</span><p>McGovern Director Bob Desimone introduces MIT President Sally Kornbluth and Sir Demis Hassabis (Chair of Google DeepMind, CEO of Isomorphic Labs, Chief Scientist of Alphabet, 2024 Chemistry Nobel laureate), highlighting his 2009–10 postdoc with Tommy Poggio in Building 46.</p></div>
+<div class="event c1"><span class="label">02 · 03:11–08:33 · Foundations of DeepMind</span><p>Kornbluth notes over 100 audience questions mixing technical excitement with deep angst (“what should I study?”). Hassabis recalls pitching “Step 1, solve intelligence; Step 2, solve everything else” as a 20-year project—and says language/chatbots arrived earlier than expected, pulling AI out of the lab and into a commercial race.</p></div>
+<div class="event c1"><span class="label">03 · 08:33–11:57 · An intellectual journey</span><p>From junior England chess teams and 1980s LED chess computers to programming on the ZX Spectrum/Amiga and writing <em>Theme Park</em> (10M copies sold). Watching players enjoy simulated “little people” locked in his lifelong obsession with AGI.</p></div>
+<div class="event c1"><span class="label">04 · 11:57–15:51 · Time as an MIT postdoc</span><p>Joint postdoc with Tommy Poggio (McGovern, computational neuroscience) and Daniel Schacter (“the school down the road”—Harvard) studying memory replay, consolidation, and imagination. Debated symbolic AI skeptics like Patrick Winston and Rodney Brooks at CSAIL. Kornbluth closes with yesterday’s post-quantum cryptography warning.</p></div>
+<div class="event c2"><span class="label">05 · 15:51–25:14 · AI ethics and governance</span><p>Compares AI to fire or electricity: <strong>“at least 10 times the impact of the Industrial Revolution and probably occurring 10 times faster.”</strong> Identifies two core risks: <em>misuse</em> and <em>misalignment</em>. Explains why internet text + Transformers acted like “oil in the ground,” causing a commercial/US–China race just as global institutions (the UN) weakened. Calls on academia for 10–100× more work on neutral benchmarks, formal verification, economics, and philosophy.</p></div>
+<div class="event c1"><span class="label">06 · 25:14–28:21 · Scientific breakthroughs</span><p>Open-sourced AlphaFold is now used by <strong>4 million researchers</strong>. Isomorphic Labs extends that approach to small-molecule drug binding and avoiding toxic off-target binding. Dreams of a “virtual cell” for <em>in silico</em> experiments—potentially a <strong>10× speedup</strong>, though wet-lab validation remains mandatory.</p></div>
+<div class="event c3"><span class="label">07 · 28:21–35:43 · The future of problem solving</span><p>Explains why math, coding, and Go move fastest: they are <strong>verifiable domains</strong> supporting synthetic self-play data (AlphaZero). Contrasts them with complex emergent physical sciences (superconductivity, biology, economics) requiring a “lab in the loop.” Gives two reasons we are <em>not</em> at AGI yet: inconsistent basic failures and lack of true invention (“much harder to come up with the Riemann hypothesis than to solve it”). Predicts a golden era for complexity theory, game theory, and human “taste.”</p></div>
+<div class="event c3"><span class="label">08 · 35:43–40:56 · AI and the social contract</span><p>Kornbluth flags campus harm: drops in study groups and office hours. Hassabis calls speed the unprecedented challenge, notes <strong>natural language is now the programming language</strong> (shrinking a 15-person <em>Theme Park</em> team down to one designer with taste), cautions about anthropomorphization substituting for human bonds, and predicts rising value in live sports, live music, and residential university communities.</p></div>
+<div class="event c2"><span class="label">09 · 40:56–45:17 · Strategic leadership in AI</span><p>After 16 years running DeepMind (now powering Gemini 4 across Search, Maps, YouTube, Gmail), Hassabis moved to Chair to step back from day-to-day management and focus on strategy, governance, and frontline science at Isomorphic. Flags AI as the “cavalry” for climate, fusion, and disease. Names two drug bottlenecks: scarce <strong>ADME/toxicity data</strong> and <strong>clinical trial / regulatory speed</strong>.</p></div>
+<div class="event c3"><span class="label">10 · 45:17–48:14 · Optimism for the human future</span><p>Foresees a “new golden age of scientific discovery and hopefully wonder,” quoting Carl Sagan on waking up the universe with consciousness and exploring the stars. Ends on human adaptability: because we are “Turing powerful” general intelligences, we must keep agency and steer AI as a tool.</p></div>
+</div>
+</section>
+
+<section class="section" id="science">
+<div class="eyebrow"><span class="badge c1">Section 1 · Ch. 6 &amp; 9</span> &nbsp;Biology &amp; Medicine</div>
+<h2>From AlphaFold to Isomorphic Labs:<br>where the 10× speedup stops</h2>
+<p class="intro">Protein folding solved one famous 50-year puzzle. Turning a 3D structure into a safe pill inside a human body adds three much harder layers—and Hassabis is candid about two of the bottlenecks.</p>
+
+<figure>
+<svg viewBox="0 0 1000 250" role="img" aria-label="Drug discovery pipeline comparing AlphaFold structure prediction, Isomorphic Labs small-molecule design, wet-lab ADME and toxicity data bottleneck, and human clinical trials and regulatory approval.">
+<defs><marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker><marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b5471f"/></marker></defs>
+<!-- Stage 1 -->
+<rect x="26" y="45" width="210" height="130" rx="10" fill="#dcf1ee" stroke="#0f766e" stroke-width="2"/>
+<text x="131" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing=".8">SOLVED AT SCALE</text>
+<text x="131" y="96" text-anchor="middle" font-size="14" font-family="Georgia,serif">1. Protein Structure</text>
+<text x="131" y="118" text-anchor="middle" font-size="11" fill="#5d564c">AlphaFold 2 &amp; 3</text>
+<text x="131" y="136" text-anchor="middle" font-size="10.5" fill="#1c1a17">1 PhD per crystal → minutes</text>
+<text x="131" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">4M+ researchers</text>
+<path d="M236 110 L272 110" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arr-teal)"/>
+<!-- Stage 2 -->
+<rect x="278" y="45" width="210" height="130" rx="10" fill="#e9e2fa" stroke="#5b3fb8" stroke-width="2"/>
+<text x="383" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b3fb8" letter-spacing=".8">ACTIVE FRONTIER</text>
+<text x="383" y="96" text-anchor="middle" font-size="14" font-family="Georgia,serif">2. Small-Molecule Fit</text>
+<text x="383" y="118" text-anchor="middle" font-size="11" fill="#5d564c">Isomorphic Labs (IsoDDE)</text>
+<text x="383" y="136" text-anchor="middle" font-size="10.5" fill="#1c1a17">Bind target, avoid off-targets</text>
+<text x="383" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b3fb8">Goal: 10× search speedup</text>
+<path d="M488 110 L524 110" stroke="#b5471f" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-red)"/>
+<!-- Stage 3 -->
+<rect x="530" y="45" width="210" height="130" rx="10" fill="#fbe6dc" stroke="#b5471f" stroke-width="2"/>
+<text x="635" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f" letter-spacing=".8">BOTTLENECK 1</text>
+<text x="635" y="96" text-anchor="middle" font-size="14" font-family="Georgia,serif">3. ADME &amp; Toxicity</text>
+<text x="635" y="118" text-anchor="middle" font-size="11" fill="#5d564c">Whole-body behavior</text>
+<text x="635" y="136" text-anchor="middle" font-size="10.5" fill="#1c1a17">Not enough training data yet</text>
+<text x="635" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f">Needs wet-lab validation</text>
+<path d="M740 110 L776 110" stroke="#b5471f" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-red)"/>
+<!-- Stage 4 -->
+<rect x="782" y="45" width="192" height="130" rx="10" fill="#fff3d6" stroke="#8a5a00" stroke-width="2"/>
+<text x="878" y="72" text-anchor="middle" font-size="10.5" font-weight="600" fill="#8a5a00" letter-spacing=".8">BOTTLENECK 2</text>
+<text x="878" y="96" text-anchor="middle" font-size="14" font-family="Georgia,serif">4. Human Trials</text>
+<text x="878" y="118" text-anchor="middle" font-size="11" fill="#5d564c">Phase I–III &amp; FDA/EMA</text>
+<text x="878" y="136" text-anchor="middle" font-size="10.5" fill="#1c1a17">Years of human safety checks</text>
+<text x="878" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#8a5a00">Harder to speed up</text>
+<!-- Bottom bar -->
+<rect x="26" y="196" width="462" height="24" rx="5" fill="#0f766e" fill-opacity=".14"/>
+<text x="257" y="212" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">IN SILICO — AI compresses search from years to days/weeks</text>
+<rect x="530" y="196" width="444" height="24" rx="5" fill="#b5471f" fill-opacity=".14"/>
+<text x="752" y="212" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f">REAL WORLD — physical time, missing data, human biology</text>
+</svg>
+<figcaption><b>Where AI shines vs. where physics pushes back.</b> AlphaFold solved static structure; Isomorphic Labs targets binding and chemistry; Hassabis dreams of a “virtual cell.” Yet even if <em>in silico</em> search gets 10× faster, scarce ADME/toxicity datasets and multi-year clinical/regulatory gates still dictate when patients get a medicine.</figcaption>
+</figure>
+</section>
+
+<section class="section" id="verifiable">
+<div class="eyebrow"><span class="badge c3">Section 2 · Ch. 7</span> &nbsp;The Technical Core</div>
+<h2>Why math and code move fast<br>while biology and physics move slower</h2>
+<p class="intro">Hassabis’s clearest technical framework in the entire talk explains the uneven frontier of AI in 2026: everything boils down to whether you can <strong>cheaply verify an answer</strong> and generate infinite synthetic practice data.</p>
+
+<figure>
+<svg viewBox="0 0 1000 300" role="img" aria-label="Two-column technical diagram comparing verifiable domains with AlphaZero self-play loop versus emergent physical systems requiring a slow wet-lab in the loop.">
+<defs><marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<!-- Left card: Verifiable -->
+<rect x="28" y="24" width="452" height="252" rx="12" fill="#dcf1ee" stroke="#0f766e" stroke-width="2"/>
+<text x="52" y="54" font-size="11" font-weight="600" fill="#0f766e" letter-spacing="1">VERIFIABLE DOMAINS · FAST</text>
+<text x="52" y="80" font-size="19" font-family="Georgia,serif">Easy to check → infinite self-play</text>
+<rect x="52" y="102" width="130" height="58" rx="8" fill="#fffdf9" stroke="#0f766e"/>
+<text x="117" y="128" text-anchor="middle" font-size="11.5" font-weight="600">Generator</text>
+<text x="117" y="145" text-anchor="middle" font-size="10" fill="#5d564c">proposes problems</text>
+<path d="M182 131 L212 131" stroke="#0f766e" stroke-width="1.8" fill="none" marker-end="url(#arr-dark)"/>
+<rect x="216" y="102" width="120" height="58" rx="8" fill="#fffdf9" stroke="#0f766e"/>
+<text x="276" y="128" text-anchor="middle" font-size="11.5" font-weight="600">Solver</text>
+<text x="276" y="145" text-anchor="middle" font-size="10" fill="#5d564c">guided search</text>
+<path d="M336 131 L366 131" stroke="#0f766e" stroke-width="1.8" fill="none" marker-end="url(#arr-dark)"/>
+<rect x="370" y="102" width="90" height="58" rx="8" fill="#fffdf9" stroke="#0f766e"/>
+<text x="415" y="128" text-anchor="middle" font-size="11.5" font-weight="600">Verifier</text>
+<text x="415" y="145" text-anchor="middle" font-size="10" fill="#5d564c">pass / fail</text>
+<path d="M415 160 C415 202, 117 202, 117 160" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-dark)"/>
+<text x="266" y="198" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">Recursive self-improvement (AlphaZero pattern)</text>
+<text x="52" y="232" font-size="11.5" fill="#1c1a17"><strong>Examples:</strong> Go &amp; chess · formal math · code · cryptography</text>
+<text x="52" y="252" font-size="11" fill="#5d564c">Huge search space, exact rules, automatic ground-truth grading.</text>
+
+<!-- Right card: Physical -->
+<rect x="520" y="24" width="452" height="252" rx="12" fill="#fbe6dc" stroke="#b5471f" stroke-width="2"/>
+<text x="544" y="54" font-size="11" font-weight="600" fill="#b5471f" letter-spacing="1">EMERGENT PHYSICAL SYSTEMS · SLOW</text>
+<text x="544" y="80" font-size="19" font-family="Georgia,serif">Needs reality → “lab in the loop”</text>
+<rect x="544" y="102" width="128" height="58" rx="8" fill="#fffdf9" stroke="#b5471f"/>
+<text x="608" y="128" text-anchor="middle" font-size="11.5" font-weight="600">AI Hypothesis</text>
+<text x="608" y="145" text-anchor="middle" font-size="10" fill="#5d564c">in silico guess</text>
+<path d="M672 131 L706 131" stroke="#b5471f" stroke-width="1.8" fill="none" marker-end="url(#arr-dark)"/>
+<rect x="710" y="102" width="128" height="58" rx="8" fill="#fffdf9" stroke="#b5471f"/>
+<text x="774" y="128" text-anchor="middle" font-size="11.5" font-weight="600">Wet Lab</text>
+<text x="774" y="145" text-anchor="middle" font-size="10" fill="#5d564c">slow, costly, noisy</text>
+<path d="M838 131 L866 131" stroke="#b5471f" stroke-width="1.8" fill="none" marker-end="url(#arr-dark)"/>
+<rect x="870" y="102" width="80" height="58" rx="8" fill="#fffdf9" stroke="#b5471f"/>
+<text x="910" y="128" text-anchor="middle" font-size="11.5" font-weight="600">Reality</text>
+<text x="910" y="145" text-anchor="middle" font-size="10" fill="#5d564c">ground truth</text>
+<path d="M910 160 C910 202, 608 202, 608 160" fill="none" stroke="#b5471f" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-dark)"/>
+<text x="759" y="198" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b5471f">Data-limited loop (automated labs still early · 5–10 yrs)</text>
+<text x="544" y="232" font-size="11.5" fill="#1c1a17"><strong>Examples:</strong> superconductivity · materials · cell biology · economics</text>
+<text x="544" y="252" font-size="11" fill="#5d564c">Hard to simulate novel phenomena you have never observed before.</text>
+</svg>
+<figcaption><b>The AlphaGo lesson generalized.</b> Hassabis links verifiable domains directly to P vs NP—when verifying is cheap, guided search plus synthetic data fuels recursive self-improvement. In emergent physical science, you cannot skip nature; reality itself is the verifier.</figcaption>
+</figure>
+</section>
+
+<section class="section" id="speed">
+<div class="eyebrow"><span class="badge c2">Section 3 · Ch. 5 &amp; 8</span> &nbsp;Pace &amp; Adaptation</div>
+<h2>The Industrial Revolution had a century.<br>AI compresses adaptation into a decade.</h2>
+<p class="intro">Both Hassabis and MIT President Sally Kornbluth return to the same worry: human biology and social institutions evolve slowly, while model capabilities and commercial incentives are moving in real time.</p>
+
+<figure>
+<svg viewBox="0 0 1000 220" role="img" aria-label="Comparison bar diagram showing the Industrial Revolution spanning roughly 100 years (multi-generation adaptation) versus Hassabis's AI era estimate of roughly 10 years (single-decade real-time adaptation) across institutions, education, and governance.">
+<!-- Industrial Revolution -->
+<text x="30" y="42" font-size="11.5" font-weight="600" fill="#0f766e" letter-spacing=".8">INDUSTRIAL REVOLUTION (~100 YEARS)</text>
+<rect x="30" y="54" width="900" height="38" rx="8" fill="#dcf1ee" stroke="#0f766e" stroke-width="1.8"/>
+<text x="480" y="78" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="600">2–3 human generations to build unions, schools, regulations, and new social contracts</text>
+<g font-size="10" fill="#5d564c">
+<text x="30" y="108">Year 0</text><text x="255" y="108">25 yrs</text><text x="480" y="108">50 yrs</text><text x="705" y="108">75 yrs</text><text x="930" y="108" text-anchor="end">100 yrs</text>
+</g>
+<!-- AI Era -->
+<text x="30" y="148" font-size="11.5" font-weight="600" fill="#b5471f" letter-spacing=".8">HASSABIS’S AI ESTIMATE (~10 YEARS · “10× IMPACT, 10× FASTER”)</text>
+<rect x="30" y="160" width="94" height="38" rx="8" fill="#b5471f"/>
+<text x="77" y="184" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="600">~10 yrs</text>
+<line x1="138" y1="179" x2="928" y2="179" stroke="#b5471f" stroke-dasharray="5 5" stroke-opacity=".5"/>
+<text x="150" y="172" font-size="11.5" fill="#1c1a17">Same scale of disruption—plus office hours shrinking, crypto warnings, and live US–China rivalry.</text>
+<text x="150" y="191" font-size="10.5" fill="#5d564c">“Nobody has the answers… everybody’s trying to figure this out at the same time.”</text>
+</svg>
+<figcaption><b>Why universities feel whiplash.</b> Kornbluth points out that human adaptation speed hasn’t changed—students are dropping study groups and office hours right now. Hassabis counters that while skills shift toward taste and natural-language building, <em>human-to-human community</em> (campus life, live music, live sports) becomes more valuable, not less.</figcaption>
+</figure>
+</section>
+
+<section class="section" id="agi">
+<div class="eyebrow"><span class="badge c1">Section 4 · Ch. 7</span> &nbsp;Capability Check</div>
+<h2>What Hassabis says AI can do—and why we aren’t at AGI yet</h2>
+<div class="split">
+<div>
+<span class="label" style="color:var(--c1)">Where AI already shines</span>
+<ul>
+<li><strong>Language &amp; coding:</strong> Natural language is now the highest-level programming language; Gemini 4 operates at the frontier across Search, Maps, YouTube, and Gmail.</li>
+<li><strong>Verifiable search:</strong> Guided search over huge combinatorial spaces (Go, math conjectures, software bugs, protein structures).</li>
+<li><strong>Accelerating prototyping:</strong> One creative designer with “taste” can now prototype what once took a 15-person game team 18 months.</li>
+<li><strong>Math &amp; crypto shocks:</strong> Rapid breakthroughs pushing governments to accelerate post-quantum cryptography transitions.</li>
+</ul>
+</div>
+<div>
+<span class="label" style="color:var(--c2)">Why Hassabis says “not AGI yet”</span>
+<ul>
+<li><strong>Inconsistency:</strong> Brilliant in certain dimensions, yet systems “can still fail on elementary things if you prompt them in a certain way.”</li>
+<li><strong>No true invention yet:</strong> Models can solve posed problems, but cannot reliably generate genuinely novel conceptual hypotheses. <em>“It’s much harder to come up with the Riemann hypothesis than it is to solve it.”</em></li>
+<li><strong>No genuine taste or soul:</strong> Human judgment still defines which scientific paths and artistic futures are worth pursuing.</li>
+<li><strong>Physical-world blind spots:</strong> Cannot yet discover brand-new physics like superconductivity without empirical lab observations.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="section" id="governance">
+<div class="eyebrow"><span class="badge c2">Section 5 · Ch. 5 &amp; 9</span> &nbsp;Risks &amp; Governance</div>
+<h2>Three layers of the AI race—and his move to Chair</h2>
+<div class="grid3">
+<div class="card">
+<span class="label">Two primary risks</span>
+<h3>Misuse &amp; Misalignment</h3>
+<p><strong>Misuse:</strong> bad actors repurposing general-purpose tools (e.g., cyber, bio). <strong>Misalignment:</strong> autonomous systems drifting from human goals—because learning for themselves is both their promise and their danger.</p>
+</div>
+<div class="card">
+<span class="label">Ideal vs. reality</span>
+<h3>“CERN for AI” vs. fragmentation</h3>
+<p>He once imagined general AI built inside a collaborative international lab like CERN, pulling out narrow safe wins like AlphaFold. Instead, commercial hype, US–China rivalry, and weak global institutions arrived together.</p>
+</div>
+<div class="card">
+<span class="label">His August 2026 pivot</span>
+<h3>Stepping back from CEO duties</h3>
+<p>After 16 years leading DeepMind, moving to Chair frees him from daily Gemini product demands to focus on strategic governance, standards bodies, and frontline drug science at Isomorphic Labs.</p>
+</div>
+</div>
+</section>
+
+<section class="section" id="quotes">
+<div class="eyebrow">Exact words from the transcript</div>
+<h2>Memorable lines from the 48-minute talk</h2>
+<div class="quotes">
+<blockquote>“Step one, solve intelligence. Step two, use it to solve everything else.”<cite>Ch. 2 · 06:35 — DeepMind’s original 2010 pitch to skeptical VCs</cite></blockquote>
+<blockquote class="c2">“I’d estimate this is going to be at least 10 times the impact of the Industrial Revolution and probably occurring 10 times faster, so over a decade instead of a century.”<cite>Ch. 5 · 16:30 — Quantifying AI’s historical scale</cite></blockquote>
+<blockquote class="c1">“It’s a bit like discovering oil in the ground… all of this artifact that we collectively spent 20 years putting all of our knowledge onto that was there.”<cite>Ch. 5 · 20:20 — Why Transformers + internet text triggered chatbots early</cite></blockquote>
+<blockquote class="c3">“It’s much harder to come up with the Riemann hypothesis than it is to solve it.”<cite>Ch. 7 · 33:59 — Why human hypothesis-framing still defines science</cite></blockquote>
+<blockquote class="gold">“In a sense, we now have natural language as the programming language.”<cite>Ch. 8 · 38:25 — Tracing abstraction from Assembly → C++ → English</cite></blockquote>
+<blockquote>“AI is one of [society’s grand challenges]. But it’s the only one that’s also potentially a solution to the others.”<cite>Ch. 9 · 43:14 — Calling AI “the cavalry” for climate and disease</cite></blockquote>
+</div>
+</section>
+
+<section class="section" id="glossary">
+<div class="eyebrow">Reference</div>
+<h2>Plain-English glossary</h2>
+<dl class="glossary">
+<div><dt>AGI (Artificial General Intelligence)</dt><dd>A system exhibiting all cognitive capabilities of the human brain—consistently, across domains, including genuine invention.</dd></div>
+<div><dt>Verifiable domain</dt><dd>A field (like math, coding, or chess) where checking whether an answer is right is cheap and automatic—enabling massive self-play training.</dd></div>
+<div><dt>Recursive self-improvement</dt><dd>Systems that generate practice tasks, solve them, learn from the results, and train stronger versions of themselves (like AlphaZero).</dd></div>
+<div><dt>ADME &amp; toxicity</dt><dd><em>Absorption, Distribution, Metabolism, Excretion</em>—how a drug moves through a real body and whether it harms off-target tissues.</dd></div>
+<div><dt>In silico / Virtual cell</dt><dd>Running biological experiments inside a computer simulation before validating promising candidates in a physical wet lab.</dd></div>
+<div><dt>Post-quantum cryptography (PQC)</dt><dd>Encryption algorithms designed to resist attacks from both future quantum computers and AI-assisted mathematical shortcuts.</dd></div>
+<div><dt>P vs NP</dt><dd>A foundational math question asking whether problems whose answers are <em>easy to verify</em> are also <em>easy to solve</em>.</dd></div>
+<div><dt>Turing-powerful</dt><dd>Hassabis’s metaphor for human general intelligence: capable of learning, adapting to, and computing any new kind of task or tool.</dd></div>
+</dl>
+</section>
+
+<section class="section" id="companion">
+<div class="eyebrow">Companion analysis</div>
+<h2>Read the deep-research long read next</h2>
+<div class="companion">
+<div>
+<span class="label" style="color:var(--c2)">Evidence check · Primary sources</span>
+<h3>Does Hassabis’s story hold up?</h3>
+<p>The explainer above faithfully summarizes what Hassabis <em>said</em>. The companion long read independently tests six of his biggest claims against economists, drug-discovery data, mathematicians, and December 2026 news.</p>
+<ul>
+<li><strong>10× Industrial Revolution</strong> vs. Daron Acemoglu’s macroeconomic math</li>
+<li><strong>The Dec 2, 2026 NSA/CISA PQC warning</strong> &amp; joint tech statement</li>
+<li><strong>IsoDDE benchmarks</strong> vs. the ~90% clinical drug attrition wall</li>
+<li><strong>RLVR &amp; verifiable domains</strong> vs. Terence Tao’s “proof indigestion”</li>
+</ul>
+<a class="button primary" href="2026-12-20-demis-hassabis-mit-deep-research.html">Open the deep-research long read →</a>
+</div>
+<div>
+<span class="label">Inside the long read</span>
+<h3>6 claims, graded</h3>
+<p style="font-size:.93rem;color:#d8cdb8">Includes a claim-evidence matrix SVG, an Acemoglu vs. Hassabis productivity chart, full breakdown of Hassabis’s FINRA-style Standards Body essay, and MIT’s August 2026 AI education report statistics (46% daily use, 90% over-reliance anxiety).</p>
+<a class="button" href="2026-12-20-demis-hassabis-mit-deep-research.html">Read analysis →</a>
+</div>
+</div>
+</section>
+
+<section class="section" id="sources">
+<div class="eyebrow">Sources &amp; method</div>
+<h2>Primary materials for this explainer</h2>
+<ul class="source-list">
+<li><a href="https://www.youtube.com/watch?v=G7MF3xXwti8" target="_blank" rel="noopener">Demis Hassabis in Conversation with MIT President Sally Kornbluth (December 2026) ↗</a><p>McGovern Institute for Brain Research at MIT · Kresge Auditorium, recorded Dec 3, 2026, uploaded Dec 8, 2026 (48:14).</p></li>
+<li><a href="https://www.youtube.com/watch?v=G7MF3xXwti8" target="_blank" rel="noopener">Full English Captions &amp; Video Chapters (YouTube) ↗</a><p>Quotes and timestamps sourced from the manual English (<code>en-US</code>) captions across all 10 chapters (1,012 cues).</p></li>
+<li><a href="2026-12-20-demis-hassabis-mit-deep-research.html">Companion: Deep-Research Analysis Long Read</a><p>External verification, primary reports, and critical perspectives on the key claims in the talk.</p></li>
+</ul>
+<div class="footer">Standalone local HTML explainer following the editorial pattern in <code>episodes/agent-civilizations-explainer.html</code>. Prepared December 20, 2026.</div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.width=(p*100)+'%';},{passive:true});
+
+  const eras=[
+    {date:'Era 1 · 2009–2010',title:'The MIT postdoc & London attic thesis',expect:'He pitched VCs on “Step 1: solve intelligence, Step 2: solve everything else”—expecting a quiet, 20-year Apollo-style research project inside labs.',actual:'DeepMind launched in London after his joint MIT/Harvard postdoc debating symbolic AI skeptics like Patrick Winston and Rodney Brooks at CSAIL.',foot:'Origins: computational neuroscience + reinforcement learning + accelerating GPUs.'},
+    {date:'Era 2 · 2016–2021',title:'AlphaGo, AlphaZero & AlphaFold prove the loop',expect:'Games and structured science would show that general learning algorithms could navigate intractable combinatorial search spaces.',actual:'Self-play (AlphaZero) mastered Go/chess; AlphaFold cracked 50-year protein folding and reached 4M+ researchers once open-sourced.',foot:'Key unlock: verifiable domains allow synthetic data and recursive self-improvement.'},
+    {date:'Era 3 · 2022–2026',title:'“Oil in the ground”: chatbots arrive early',expect:'He thought language and abstract concepts would take much longer and come after deeper world understanding.',actual:'Transformers + RLHF + 20 years of internet text turned AI into a massive commercial boom—pulling research out of the lab into a US–China race.',foot:'Surprise detour: commercial velocity outran weak international institutions.'},
+    {date:'Era 4 · December 2026',title:'Foothills of the singularity & role pivot',expect:'Hoped general AI would be built carefully in a collaborative, “CERN-like” international scientific setting.',actual:'Frontier math/crypto advances triggered urgent Dec 2, 2026 post-quantum cryptography warnings. Hassabis moved to Chair of DeepMind to focus on strategy & Isomorphic.',foot:'Current inflection: managing misuse, misalignment, and real-time social disruption.'},
+    {date:'Era 5 · 2030s Horizon',title:'Virtual cells, fusion & human agency',expect:'If steered safely, AI acts as the “cavalry” for disease, climate, batteries, and fusion—opening a golden age of wonder.',actual:'Still speculative: ADME/toxicity data gaps, wet-lab verification, clinical trials, and human politics determine whether the promise arrives smoothly.',foot:'“We must continue to have the agency to stay in control of these things.”'}
+  ];
+
+  const r=document.getElementById('rp-range'),play=document.getElementById('rp-play');
+  let timer=null;
+  function render(i){
+    i=Number(i);r.value=i;
+    const e=eras[i];
+    document.getElementById('rp-date').textContent=e.date;
+    document.getElementById('rp-title').textContent=e.title;
+    document.getElementById('rp-expect').textContent=e.expect;
+    document.getElementById('rp-actual').textContent=e.actual;
+    document.getElementById('rp-foot').textContent=e.foot;
+    for(let k=0;k<5;k++){
+      const nd=document.getElementById('nd'+k);
+      nd.classList.remove('hot','hot-teal','hot-purple','dim');
+      if(k===i){nd.classList.add(k===1?'hot-teal':k===4?'hot-purple':'hot');}
+      else if(k>i){nd.classList.add('dim');}
+    }
+    for(let k=0;k<4;k++){
+      document.getElementById('tr'+k).classList.toggle('on',k<i);
+    }
+    document.querySelectorAll('.chip[data-go]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',btn.dataset.go===String(i)?'true':'false');
+    });
+  }
+  r.addEventListener('input',()=>render(r.value));
+  document.querySelectorAll('.chip[data-go]').forEach(btn=>{
+    btn.addEventListener('click',()=>{stop();render(btn.dataset.go);});
+  });
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='▶ Play';}}
+  play.addEventListener('click',()=>{
+    if(timer){stop();return;}
+    play.textContent='⏸ Pause';
+    let cur=(Number(r.value)+1)%5;render(cur);
+    timer=setInterval(()=>{cur=(cur+1)%5;render(cur);},3400);
+  });
+  render(0);
+
+  const navLinks=[...document.querySelectorAll('.rail nav a')];
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));
+      }
+    });
+  },{rootMargin:'-20% 0px -65% 0px'});
+  document.querySelectorAll('main section[id]').forEach(s=>obs.observe(s));
+})();
+</script>
+</body></html>
