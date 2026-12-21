@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Query Repair: Episode Flowchart · Module 1 Part 4 · Practical RL on M4 64GB Mac</title>
+<meta name="description" content="End-to-end RL episode flowchart for repairing a SQL query in up to 5 turns, why intermediate turns must never reveal match signals, and keeping expected result rows hidden.">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #5b5b55;
+    --rule: #e6e3d9;
+    --link: #0969da;
+    --accent: #145e58;
+    --accent-soft: #e8f3f1;
+    --warn: #9b3d2a;
+    --warn-soft: #fbf0ed;
+    --gold-bg: #fbf6e4;
+    --gold-bar: #c8a93a;
+    --code-bg: #1e2030;
+    --code-ink: #c8d3f5;
+    --inline-bg: #f3f0e7;
+    --blue: #2f6fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .nav { border-bottom: 1px solid var(--rule); background: var(--bg); position: sticky; top: 0; z-index: 20; }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .nav .home {
+    font: 600 16px/1 Charter, "Iowan Old Style", Georgia, serif;
+    color: var(--ink);
+  }
+  .nav .home .kn { color: var(--muted); margin-left: 6px; font-weight: 500; }
+  .nav .links { display: flex; gap: 16px; font: 500 13px/1 -apple-system, sans-serif; flex-wrap: wrap; }
+  .nav .links a { color: var(--muted); }
+  .nav .links a:hover, .nav .links a.active { color: var(--ink); text-decoration: none; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 44px 24px 72px; }
+
+  .breadcrumb {
+    font: 500 13px/1.4 -apple-system, sans-serif;
+    color: var(--muted); margin: 0 0 18px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .breadcrumb a { color: var(--accent); }
+
+  .eyebrow {
+    font: 600 11px/1 -apple-system, sans-serif;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+  }
+  h1 {
+    font: 600 36px/1.15 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.015em; margin: 0 0 14px;
+  }
+  .subtitle { font-size: 18px; line-height: 1.55; color: #3a3a33; max-width: 760px; margin: 0 0 18px; }
+  .meta { font-size: 13px; color: var(--muted); margin: 0 0 28px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-block; font: 600 11px/1 -apple-system, sans-serif;
+    padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+  .pill.gold { background: var(--gold-bg); color: #7a6318; }
+
+  section { margin: 40px 0; scroll-margin-top: 72px; }
+  h2 {
+    font: 600 26px/1.25 Charter, "Iowan Old Style", Georgia, serif;
+    letter-spacing: -0.01em; margin: 0 0 14px; padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+  section:first-of-type h2 { border-top: 0; padding-top: 0; }
+  p { margin: 0 0 14px; max-width: 760px; }
+
+  .diagram-card {
+    background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 24px 16px 18px; margin: 16px 0 28px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .diagram-card svg { width: 100%; max-width: 740px; height: auto; display: block; }
+  .diagram-caption {
+    font-size: 13px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; max-width: 680px; text-align: center;
+  }
+
+  .callout {
+    background: var(--gold-bg); border-left: 3px solid var(--gold-bar);
+    padding: 14px 18px; border-radius: 4px; margin: 20px 0; max-width: 760px;
+    font-size: 15px; line-height: 1.6; color: #3d3514;
+  }
+  .callout strong { color: #241f0a; }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); color: #542218; }
+  .callout.warn strong { color: #38150e; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 14px 0 22px;
+    font-size: 14.5px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+  }
+  th, td { border-bottom: 1px solid var(--rule); padding: 12px 14px; text-align: left; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: #f3f0e7; font: 600 12px/1.3 -apple-system, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #404038; }
+  .table-scroll { overflow-x: auto; }
+
+  code {
+    background: var(--inline-bg); padding: 2px 5px; border-radius: 3px;
+    font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #7c264e;
+  }
+
+  .pager {
+    margin: 48px 0 0; padding: 18px 0 0; border-top: 1px solid var(--rule);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+  }
+  .pager a {
+    display: block; background: var(--card); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 14px 16px; color: var(--ink);
+  }
+  .pager a:hover { border-color: var(--accent); text-decoration: none; }
+  .pager .dir {
+    font: 600 11px/1 -apple-system, sans-serif; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 5px;
+  }
+  .pager .title { font: 600 15px/1.3 Charter, Georgia, serif; color: var(--accent); }
+  .pager a.next { text-align: right; }
+
+  footer {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule);
+    font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    h1 { font-size: 29px; }
+    .pager a.next { text-align: left; }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="home" href="/">Bharat<span class="kn">ಭರತ್</span></a>
+      <div class="links">
+        <a href="/about.html">About</a>
+        <a href="/archive.html" class="active">Blog</a>
+        <a href="/chintane/">Chintane</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/explainers/rl-on-apple-silicon/">Practical RL Course</a>
+      <span>/</span>
+      <a href="/explainers/rl-on-apple-silicon/problem-framing-sft-vs-rl/">Module 1</a>
+      <span>/</span>
+      <span>Part 4 (Dec 21)</span>
+    </nav>
+
+    <p class="eyebrow">Module 1 &middot; Part 4 (Dec 21, 2026)</p>
+    <h1>SQL query repair: episode flowchart</h1>
+    <p class="subtitle">The task is to train a small model to repair a broken SQL query. It can propose revised queries and ask the environment to execute them for up to 5 turns, and it can call <code>submit_answer</code> to submit its final query. The expected result rows stay hidden and are used only for grading.</p>
+    <div class="meta">
+      <span class="pill">Dec 21, 2026</span>
+      <span class="pill gold">Module 1 &middot; Part 4</span>
+      <span><a href="/explainers/rl-on-apple-silicon/json-config-repair-episode/">&larr; Previous: Part 3</a></span>
+      <span>&middot;</span>
+      <span><a href="/sql-query-repair-rl-episode/">Companion blog post</a></span>
+    </div>
+
+    <section id="flowchart">
+      <div class="diagram-card">
+        <svg viewBox="0 0 740 1070" role="img" aria-label="SQL query repair RL episode flowchart from start to reward assigned">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#8a8f98" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- 1. Start of episode -->
+          <rect x="275" y="16" width="190" height="38" rx="19" fill="#f7f7f5" stroke="#c8ccd2" stroke-width="1.4"/>
+          <text x="370" y="40" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1a1a1a">Start of episode</text>
+          <line x1="370" y1="54" x2="370" y2="86" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 2. Initial observation -->
+          <rect x="190" y="88" width="360" height="82" rx="8" fill="#ffffff" stroke="#d5d8de" stroke-width="1.4"/>
+          <rect x="190" y="88" width="5" height="82" rx="2.5" fill="#2f6fb3"/>
+          <text x="212" y="116" font-size="14.5" font-weight="700" fill="#1a1a1a">Initial observation, seen by the model</text>
+          <text x="212" y="138" font-size="12.5" fill="#5b5b55">Broken SQL query, task description,</text>
+          <text x="212" y="155" font-size="12.5" fill="#5b5b55">and database schema if provided upfront</text>
+
+          <line x1="370" y1="170" x2="370" y2="206" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 3. Model generates an action -->
+          <rect x="190" y="208" width="360" height="72" rx="8" fill="#ffffff" stroke="#d5d8de" stroke-width="1.4"/>
+          <rect x="190" y="208" width="5" height="72" rx="2.5" fill="#c89d2a"/>
+          <text x="212" y="236" font-size="14.5" font-weight="700" fill="#1a1a1a">Model generates an action</text>
+          <text x="212" y="258" font-size="12.5" fill="#5b5b55">A revised query to execute, or a final submit_answer</text>
+
+          <line x1="370" y1="280" x2="370" y2="314" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 4. Diamond: Is the action a final submit_answer? -->
+          <polygon points="370,316 545,364 370,412 195,364" fill="#f7f7f5" stroke="#c8ccd2" stroke-width="1.4"/>
+          <text x="370" y="361" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1a1a1a">Is the action a final</text>
+          <text x="370" y="378" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1a1a1a">submit_answer?</text>
+
+          <!-- Down branch: no -->
+          <line x1="370" y1="412" x2="370" y2="454" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="382" y="437" font-size="12" fill="#5b5b55">no: revised query to execute</text>
+
+          <!-- Right rail: yes -> Episode ends -->
+          <path d="M 545 364 L 642 364 L 642 752 L 516 752" fill="none" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="632" y="535" text-anchor="end" font-size="12" fill="#5b5b55">yes: final query</text>
+
+          <!-- 5. Environment executes the query -->
+          <rect x="190" y="456" width="360" height="96" rx="8" fill="#ffffff" stroke="#d5d8de" stroke-width="1.4"/>
+          <rect x="190" y="456" width="5" height="96" rx="2.5" fill="#145e58"/>
+          <text x="212" y="484" font-size="14.5" font-weight="700" fill="#1a1a1a">Environment executes the query</text>
+          <text x="212" y="506" font-size="12.5" fill="#5b5b55">Returns ONLY the executed result rows or SQL error</text>
+          <text x="212" y="527" font-size="12" font-weight="600" fill="#9b3d2a">Never says whether the rows match the</text>
+          <text x="212" y="542" font-size="12" font-weight="600" fill="#9b3d2a">hidden expected result rows</text>
+
+          <line x1="370" y1="552" x2="370" y2="590" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 6. Diamond: Has max_turns (5) or token limit been reached? -->
+          <polygon points="370,592 555,642 370,692 185,642" fill="#f7f7f5" stroke="#c8ccd2" stroke-width="1.4"/>
+          <text x="370" y="638" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Has max_turns (5) or the token</text>
+          <text x="370" y="655" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">limit been reached?</text>
+
+          <!-- Left dashed feedback loop: no -> Model generates an action -->
+          <path d="M 185 642 L 88 642 L 88 244 L 188 244" fill="none" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="98" y="445" font-size="11.5" fill="#5b5b55">no: continue</text>
+          <text x="98" y="460" font-size="11.5" fill="#5b5b55">with feedback</text>
+
+          <!-- Down branch: yes -->
+          <line x1="370" y1="692" x2="370" y2="722" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="382" y="712" font-size="12" fill="#5b5b55">yes</text>
+
+          <!-- 7. Episode ends -->
+          <rect x="226" y="724" width="288" height="56" rx="28" fill="#f7f7f5" stroke="#c8ccd2" stroke-width="1.4"/>
+          <text x="370" y="748" text-anchor="middle" font-size="14" font-weight="600" fill="#1a1a1a">Episode ends</text>
+          <text x="370" y="766" text-anchor="middle" font-size="11.5" fill="#5b5b55">On final submission (even if wrong) or limit</text>
+
+          <!-- Down to Grader -->
+          <line x1="370" y1="780" x2="370" y2="852" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 8. Hidden expected result rows (left side entering grader) -->
+          <rect x="44" y="852" width="210" height="76" rx="8" fill="#ffffff" stroke="#d5d8de" stroke-width="1.4"/>
+          <rect x="44" y="852" width="5" height="76" rx="2.5" fill="#9a9fa8"/>
+          <text x="62" y="882" font-size="13.5" font-weight="700" fill="#1a1a1a">Hidden expected</text>
+          <text x="62" y="899" font-size="13.5" font-weight="700" fill="#1a1a1a">result rows</text>
+          <text x="62" y="917" font-size="11.5" fill="#5b5b55">Kept with the grader, hidden</text>
+
+          <line x1="254" y1="890" x2="306" y2="890" stroke="#8a8f98" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+          <!-- 9. Grader checks the submitted query -->
+          <rect x="308" y="854" width="320" height="74" rx="8" fill="#ffffff" stroke="#d5d8de" stroke-width="1.4"/>
+          <rect x="308" y="854" width="5" height="74" rx="2.5" fill="#145e58"/>
+          <text x="328" y="882" font-size="14" font-weight="700" fill="#1a1a1a">Grader checks the submitted query</text>
+          <text x="328" y="902" font-size="12" fill="#5b5b55">Compares the outcome of the submitted query</text>
+          <text x="328" y="918" font-size="12" fill="#5b5b55">with the hidden expected result rows</text>
+
+          <line x1="468" y1="928" x2="468" y2="974" stroke="#8a8f98" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- 10. Reward assigned -->
+          <rect x="348" y="976" width="240" height="58" rx="29" fill="#e8f3f1" stroke="#145e58" stroke-width="1.4"/>
+          <text x="468" y="1001" text-anchor="middle" font-size="14" font-weight="700" fill="#123b37">Reward assigned</text>
+          <text x="468" y="1019" text-anchor="middle" font-size="11.5" fill="#2d5a55">From match with hidden expected rows</text>
+        </svg>
+        <p class="diagram-caption">An intermediate query goes to the environment, which returns only executed rows or a SQL error. A final <code>submit_answer</code> (right rail) or a reached turn/token limit ends the episode. If turns remain, feedback returns to the model (dashed left rail). The hidden expected result rows enter only at grading, after the episode ends.</p>
+      </div>
+    </section>
+
+    <section id="distinctions">
+      <h2>Key design distinctions</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Rule</th>
+              <th>Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Initial observation</strong></td>
+              <td>Include the broken SQL query and the task description (plus the database schema if provided upfront). <strong>Never</strong> include the expected output rows.</td>
+              <td>Handing over expected rows lets the model reverse-engineer the answer instead of fixing the query. And a query alone isn't enough: <code>SELECT name FROM users WHERE active = 1;</code> can run without a syntax error and still be wrong for the task, so the task description defines what it must return.</td>
+            </tr>
+            <tr>
+              <td><strong>Who produces the rows</strong></td>
+              <td>The model proposes revised queries and the final submission. The environment executes the SQL and returns the result rows or error feedback.</td>
+              <td>The model must never supply or hallucinate its own execution output. Only the database runtime is trustworthy.</td>
+            </tr>
+            <tr>
+              <td><strong>Intermediate feedback</strong></td>
+              <td>Return <strong>only</strong> executed result rows or a SQL error. Never tell the model whether an intermediate query matched the hidden expected rows.</td>
+              <td>If the environment reveals a match after every turn, the model learns to lean on an oracle (&ldquo;keep tweaking until it says pass&rdquo;) instead of judging its own SQL output. That oracle does not exist at deployment.</td>
+            </tr>
+            <tr>
+              <td><strong>Stopping conditions</strong></td>
+              <td>Stops at <code>max_turns</code> (5), on a final <code>submit_answer</code>, or at the token limit.</td>
+              <td>A wrong final <code>submit_answer</code> still ends the episode immediately; correctness determines the reward during grading.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <strong>No oracle during the loop:</strong> In real production use, a database can return query rows or a SQL error &mdash; never a hidden answer check. Keeping match grading strictly <em>after</em> the episode ends forces the model to reason from real database output.
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Course pagination">
+      <a class="prev" href="/explainers/rl-on-apple-silicon/json-config-repair-episode/">
+        <span class="dir">&larr; Previous page &middot; Part 3</span>
+        <span class="title">JSON Configuration Repair: Episode Flowchart</span>
+      </a>
+      <a class="next" href="/explainers/rl-on-apple-silicon/regex-reward-hacking/">
+        <span class="dir">Next &middot; Module 3, Part 1 &rarr;</span>
+        <span class="title">Regex RL Setup Flaws &amp; Reward Hacking</span>
+      </a>
+    </nav>
+
+    <footer>
+      <span><a href="/explainers/rl-on-apple-silicon/">&larr; Course hub</a></span>
+      <span><a href="/">Bharat / ಭರತ್</a></span>
+    </footer>
+  </main>
+</body>
+</html>
