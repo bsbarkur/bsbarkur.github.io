@@ -1,0 +1,799 @@
+---
+layout: none
+title: "LLM foundations, a visual course in self-attention"
+author: Bharat
+date: 2026-12-26 12:00:00 +0530
+permalink: /llm-foundations/
+excerpt: "Learn self-attention through an interactive four-token example, the complete formula, and worked knowledge checks."
+tags: [language models, transformers, self-attention, course]
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f8fc">
+<title>{{ page.title | escape }} | {{ page.author | escape }}</title>
+<meta name="description" content="{{ page.excerpt | strip_html | escape }}">
+<meta name="author" content="{{ page.author | escape }}">
+<link rel="canonical" href="https://bsbarkur.github.io{{ page.url }}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ page.excerpt | strip_html | escape }}">
+<meta property="og:url" content="https://bsbarkur.github.io{{ page.url }}">
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--paper:#f5f8fc;--white:#fff;--ink:#182746;--muted:#63718a;--blue:#3457d5;--blue-soft:#e9efff;--amber:#e4a338;--amber-soft:#fff1d7;--teal:#14877e;--teal-soft:#e2f5ef;--line:#dce4ef;--red:#ac5c64;--radius:18px}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}
+button,select{font:inherit}
+button,a,select{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:var(--blue);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:5px}
+button{color:inherit}
+svg{display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 44px}
+.masthead{height:83px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:750;letter-spacing:.04em}
+.mark{width:30px;height:30px}
+.head-meta{display:flex;gap:24px;align-items:center;color:var(--muted);font-size:12px}
+.contents{position:relative}
+.contents summary{cursor:pointer;padding:8px 12px;border:1px solid var(--line);border-radius:8px;list-style:none;color:var(--ink);background:var(--white)}
+.contents summary::after{content:'⌄';margin-left:16px}
+.contents nav{position:absolute;z-index:20;right:0;top:45px;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:240px;box-shadow:0 12px 40px #18274612}
+.contents nav a{display:block;text-decoration:none;padding:7px 12px;font-size:14px;border-radius:6px}
+.contents nav a:hover{background:var(--blue-soft)}
+.hero{padding:60px 0 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-size:11px;font-weight:800;margin:0 0 15px}
+.hero h1{font-family:"Trebuchet MS","Avenir Next",sans-serif;font-size:clamp(46px,6.5vw,78px);line-height:1.05;letter-spacing:-.065em;font-weight:700;margin:0 0 21px}
+.hero-intro{font-size:20px;line-height:1.65;max-width:680px;color:#52627d;margin:0}
+.hero-intro strong{color:var(--ink);font-weight:600}
+.hero-stage{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;position:relative}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 30px 0}
+.stage-caption{font-size:13px;color:var(--muted)}
+.stage-caption b{color:var(--ink);font-weight:650}
+.toggle{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650;background:none;border:none;padding:6px;white-space:nowrap}
+.toggle-track{display:block;width:32px;height:19px;background:#b9c3d3;border-radius:20px;padding:3px;transition:background .15s}
+.toggle-track::before{content:'';display:block;width:13px;height:13px;background:white;border-radius:50%;transition:transform .15s}
+.toggle[aria-pressed=true] .toggle-track{background:var(--blue)}
+.toggle[aria-pressed=true] .toggle-track::before{transform:translateX(13px)}
+.diagram{max-width:820px;margin:0 auto;position:relative;padding:119px 26px 15px}
+.arcs{position:absolute;left:26px;top:0;width:calc(100% - 52px);height:132px;overflow:visible;pointer-events:none}
+.tokens{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.token{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;border:1px solid transparent;background:transparent;border-radius:15px;padding:12px 5px 10px;transition:background .15s,border-color .15s;min-width:0}
+.token:hover{background:#f4f7fc}
+.token.active{background:var(--blue-soft);border-color:#a4b7f9}
+.token .illustration{height:76px;width:100%;max-width:96px;margin:0 auto 7px}
+.token-word{font-size:21px;font-weight:700;display:block;line-height:1.35}
+.token-index{font-size:10px;color:var(--muted);display:block;margin:3px 0}
+.percent{display:block;font-variant-numeric:tabular-nums;font-size:13px;font-weight:750;color:var(--blue);margin-top:8px}
+.token.masked .illustration{opacity:.35}
+.token.masked .percent{color:var(--muted)}
+.token.active::after{content:'SELECTED';font-size:8px;letter-spacing:.1em;font-weight:800;color:var(--blue);position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--blue-soft);border:1px solid #a4b7f9;border-radius:20px;padding:2px 7px}
+.stage-bottom{border-top:1px solid var(--line);margin-top:13px;padding:18px 30px;background:#fbfcff;display:flex;align-items:start;gap:16px}
+.info-dot{width:24px;height:24px;flex-shrink:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;font:italic 16px Georgia;text-align:center;line-height:24px;margin-top:1px}
+.stage-bottom p{font-size:14px;line-height:1.65;margin:0;max-width:800px}
+.legend{display:flex;flex-wrap:wrap;gap:24px;margin:17px 0 0;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:19px;height:3px;background:var(--blue);display:inline-block;border-radius:3px}
+.legend .muted-line{background:#bfc8d7;height:2px}
+.roadmap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:30px 0 45px;font-size:12px;color:var(--muted)}
+.roadmap a{color:var(--muted);text-decoration:none}
+.roadmap a:hover{color:var(--blue)}
+.roadmap .arrow{color:#a8b6ca}
+.chapter{border-top:1px solid var(--line);padding:66px 0}
+.chapter-head{display:grid;grid-template-columns:46px 1fr;gap:18px;align-items:start;margin-bottom:26px}
+.chapter-no{font-size:12px;color:var(--blue);font-weight:750;border:1px solid #bed0f6;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;margin-top:5px}
+.chapter h2{font-family:"Trebuchet MS","Avenir Next",sans-serif;font-size:clamp(27px,3.2vw,36px);letter-spacing:-.035em;line-height:1.2;font-weight:700;margin:0 0 13px}
+.chapter-head p{margin:0;max-width:760px;color:var(--muted);font-size:16px}
+.chapter-body{margin-left:64px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.prose p{margin:0 0 15px}
+.prose{font-size:15px}
+.small{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);border-left:3px solid #bbc9e3;padding:5px 0 5px 16px;margin:24px 0 0;max-width:800px}
+.math{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:24px;line-height:1.65;white-space:nowrap}
+.math i{font-style:italic}
+.math sub{font-size:.62em;vertical-align:-.28em}
+.math sup{font-size:.62em}
+.blue{color:var(--blue)}
+.amber{color:#aa6a08}
+.teal{color:var(--teal)}
+.equation{display:flex;align-items:center;justify-content:center;gap:17px;padding:26px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.shape{font-family:"Avenir Next",Avenir,sans-serif;font-size:11px;color:var(--muted);line-height:1.4;text-align:center;margin-top:8px;white-space:nowrap}
+.shape .n{color:var(--blue);font-weight:750}
+.shape .d{color:#aa6a08;font-weight:750}
+.shape .dk{color:var(--teal);font-weight:750}
+.symbols{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:30px 0;gap:22px;padding:23px 0}
+.symbol .math{font-size:26px}
+.symbol p{font-size:13px;color:var(--muted);line-height:1.55;margin:5px 0 0}
+.symbol strong{color:var(--ink);font-weight:650}
+.matrix-block{display:inline-flex;flex-direction:column;align-items:center;flex-shrink:0}
+.matrix-label{font-size:13px;font-weight:650;margin-bottom:12px}
+.matrix-wrap{display:flex;align-items:center;gap:8px}
+.row-labels{display:grid;gap:3px;color:var(--muted);font-size:11px;text-align:right;white-space:nowrap}
+.row-labels span{display:flex;align-items:center;justify-content:flex-end;height:37px}
+.row-labels span.active{color:var(--blue);font-weight:800}
+.matrix{position:relative;display:grid;gap:3px;padding:5px 9px;align-items:center;flex-shrink:0}
+.matrix::before,.matrix::after{content:'';position:absolute;top:0;bottom:0;width:7px;border-top:1.7px solid var(--ink);border-bottom:1.7px solid var(--ink)}
+.matrix::before{left:0;border-left:1.7px solid var(--ink)}
+.matrix::after{right:0;border-right:1.7px solid var(--ink)}
+.cell{width:42px;height:37px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:5px;color:var(--ink);font-family:"Cambria Math",Georgia,serif;font-size:17px;font-variant-numeric:tabular-nums;padding:0}
+.cell.wide{width:57px;font-size:15px}
+.cell.row-active{background:var(--blue-soft);color:var(--blue)}
+.cell.column-active{background:var(--amber-soft);color:#8d5b0d}
+.column-labels{display:grid;gap:3px;padding:0 9px 6px;font-size:10px;text-align:center;color:var(--muted);height:23px}
+.column-labels .active{color:#aa6a08;font-weight:750}
+.matrix-wrap:has(.column-labels)>.row-labels{padding-top:23px}
+.cell.selected{background:var(--blue);color:#fff;box-shadow:0 0 0 2px white,0 0 0 3px var(--blue)}
+button.cell:hover{outline:1px solid var(--blue)}
+.cell.masked{color:#8a94a7;background:#eef1f6}
+.matrix-caption{font-size:11px;color:var(--muted);margin-top:12px;max-width:250px;text-align:center}
+.matrix-scroll{overflow-x:auto;padding:12px 4px 18px;max-width:100%}
+.matrix-line{display:flex;gap:20px;align-items:center;justify-content:center;min-width:min-content}
+.op{font-family:Georgia,serif;font-size:25px;color:#7a88a2;flex-shrink:0}
+.vector-explainer{padding:18px 22px;background:var(--blue-soft);border-radius:12px;margin-top:20px;font-size:14px}
+.vector-explainer p{margin:0}
+.inline-vector{font-family:"Cambria Math",Georgia,serif;font-size:19px;letter-spacing:.04em}
+.tabs{display:flex;gap:5px;align-items:center;border-bottom:1px solid var(--line);margin:24px 0}
+.tabs button{border:none;border-bottom:3px solid transparent;background:transparent;padding:13px 25px;font-size:14px;color:var(--muted)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--blue);color:var(--blue);font-weight:750}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.role{border-top:3px solid var(--blue);padding-top:15px}
+.role:nth-child(2){border-color:var(--amber)}
+.role:nth-child(3){border-color:var(--teal)}
+.role .math{font-size:23px}
+.role p{font-size:13px;color:var(--muted);margin:7px 0}
+.calculation{background:var(--blue-soft);border-radius:12px;padding:22px 24px;margin-top:24px}
+.calculation .label{font-size:11px;color:var(--blue);letter-spacing:.08em;font-weight:750;text-transform:uppercase;margin-bottom:9px}
+.calculation .math{font-size:22px;white-space:normal}
+.calculation p{font-size:13px;margin:10px 0 0;color:#52627d}
+.control-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0}
+.control-row>span{font-size:12px;color:var(--muted);margin-right:4px}
+.mini-tokens{display:flex;gap:5px}
+.mini-tokens button{font-size:12px;border:1px solid var(--line);border-radius:7px;background:white;padding:5px 12px}
+.mini-tokens button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:750}
+.subhead{font-size:18px;font-weight:700;margin:34px 0 10px;letter-spacing:-.015em}
+.body-copy{font-size:15px;color:var(--muted);max-width:780px;margin:10px 0 20px}
+.transpose{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 20px;margin:25px 0}
+.transpose>div{justify-self:center}
+.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 5px}
+.fraction .numerator{padding:0 8px 4px;border-bottom:1px solid currentColor}
+.fraction .denominator{padding:4px 8px 0}
+.mask-rule{display:flex;align-items:center;justify-content:center;gap:15px;margin:20px 0;padding:22px;background:white;border:1px solid var(--line);border-radius:12px}
+.cases{border-left:2px solid var(--ink);padding-left:15px;display:grid;grid-template-columns:auto auto;gap:2px 24px;font-size:17px}
+.cases span:nth-child(even){font-family:"Avenir Next",sans-serif;font-size:13px;color:var(--muted)}
+.score-strips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+.score-strip{padding:15px 13px;border-top:3px solid var(--blue);background:white;border-radius:0 0 8px 8px;min-width:0}
+.score-strip.masked{border-color:#c3cbd8;color:var(--muted)}
+.score-strip .word{font-size:12px;font-weight:750}
+.score-strip .value{font-family:Georgia,serif;font-size:25px;line-height:1.35;margin:8px 0}
+.score-strip .small{font-size:10px;line-height:1.5}
+.softmax-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:25px 28px}
+.softmax-row{display:grid;grid-template-columns:60px 1fr 90px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #e9edf4}
+.softmax-row:last-child{border:0}
+.softmax-row .word{font-size:13px;font-weight:650}
+.bar-track{height:32px;background:#f1f4fa;border-radius:5px;position:relative;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:5px;transition:width .25s;min-width:0}
+.bar-label{position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;font-size:11px;color:var(--ink);font-weight:650;text-shadow:0 0 5px white,0 0 5px white}
+.weight{text-align:right;font-size:14px;font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums}
+.softmax-total{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-top:17px;margin-top:4px;border-top:1px solid var(--line)}
+.weighted-sum{display:grid;gap:10px;margin-top:22px}
+.mix-row{display:grid;grid-template-columns:56px 70px 20px 110px 20px 1fr;gap:10px;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.mix-row .math{font-size:19px}
+.mix-row.masked{opacity:.5}
+.mix-row .mix-value{color:var(--teal);font-variant-numeric:tabular-nums}
+.output-callout{margin-top:18px;border-radius:12px;background:var(--teal-soft);padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.output-callout p{font-size:14px;margin:0}
+.output-callout .math{font-size:25px;color:var(--teal)}
+.formula-finale{border-radius:22px;background:var(--ink);color:white;padding:36px 32px;margin:26px 0}
+.formula-finale .math{font-size:clamp(19px,2.8vw,31px);text-align:center;white-space:normal;line-height:2.3}
+.formula-finale a{color:inherit;text-decoration:none;border-bottom:1px solid #ffffff40}
+.formula-finale a:hover{border-color:white}
+.formula-finale .blue{color:#b6c8ff}
+.formula-finale .amber{color:#ffd087}
+.formula-finale .teal{color:#9ce1cd}
+.formula-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:24px}
+.formula-notes p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.formula-notes a{font-size:13px;font-weight:700}
+.footer{border-top:1px solid var(--line);padding:27px 0 40px;display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media(min-width:1400px){.wrap{max-width:1180px}
+.hero{padding-top:70px}
+}
+
+@media(max-width:760px){.matrix-scroll.has-overflow::before{content:"Swipe sideways for the full calculation →";display:block;position:sticky;left:0;font-size:10px;color:var(--blue);margin-bottom:15px;white-space:nowrap;width:max-content}
+.mix-row .mix-value{font-size:10px}
+.wrap{padding:0 24px}
+.masthead{height:73px}
+.head-meta>span{display:none}
+.hero{padding-top:40px}
+.hero-intro{font-size:17px}
+.hero h1{font-size:55px}
+.stage-top{padding:20px 18px 0;gap:9px}
+.stage-caption{font-size:11px}
+.toggle{font-size:10px;gap:6px}
+.diagram{padding:112px 14px 12px}
+.arcs{left:14px;width:calc(100% - 28px);height:124px}
+.tokens{gap:5px}
+.token .illustration{height:64px}
+.token-word{font-size:18px}
+.token-index{font-size:9px}
+.percent{font-size:11px}
+.stage-bottom{padding:16px 18px;gap:10px}
+.stage-bottom p{font-size:12px}
+.legend{gap:15px;font-size:10px}
+.roadmap{overflow:auto;white-space:nowrap;justify-content:flex-start;gap:15px;padding:25px 0 35px}
+.chapter{padding:42px 0}
+.chapter-head{grid-template-columns:32px 1fr;gap:12px}
+.chapter-no{width:28px;height:28px;font-size:10px}
+.chapter-body{margin-left:0}
+.chapter-head p{font-size:14px}
+.split{grid-template-columns:1fr;gap:22px}
+.symbols{grid-template-columns:repeat(2,1fr);gap:24px}
+.role-grid{gap:15px}
+.role p{font-size:12px}
+.tabs button{padding:11px 20px}
+.matrix-line{justify-content:flex-start}
+.matrix-scroll{padding-bottom:18px}
+.transpose{gap:10px;padding:22px 8px}
+.transpose .cell{width:32px;font-size:15px}
+.transpose .row-labels{font-size:10px}
+.calculation{padding:20px}
+.calculation .math{font-size:19px}
+.score-strips{gap:6px}
+.score-strip{padding:12px 9px}
+.score-strip .value{font-size:21px}
+.softmax-box{padding:18px}
+.softmax-row{grid-template-columns:40px 1fr 65px;gap:9px}
+.weight{font-size:12px}
+.mix-row{grid-template-columns:40px 52px 12px 85px 12px 1fr;gap:4px;padding:12px 8px;font-size:11px}
+.mix-row .math{font-size:15px}
+.output-callout{padding:18px;align-items:start;flex-direction:column;gap:9px}
+.formula-finale{padding:25px 15px}
+.formula-notes{grid-template-columns:1fr;gap:18px}
+.footer{font-size:10px}
+.matrix-line .math{font-size:21px}
+}
+
+@media(max-width:400px){.wrap{padding:0 18px}
+.brand{font-size:11px;gap:9px}
+.mark{width:25px;height:25px}
+.contents summary{font-size:11px}
+.hero h1{font-size:47px}
+.stage-top{flex-wrap:wrap;justify-content:space-between}
+.diagram{padding-top:100px}
+.arcs{height:112px}
+.token .illustration{height:55px}
+.token-word{font-size:16px}
+.token.active::after{font-size:7px}
+.role-grid{grid-template-columns:1fr;gap:16px}
+.role{padding-top:10px}
+.role p{margin:3px 0}
+.transpose{overflow-x:auto;grid-template-columns:max-content 25px max-content;justify-content:start}
+.cases{gap:2px 12px}
+.mask-rule{padding:18px 12px;gap:9px}
+.mask-rule>.math{font-size:20px}
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+*{transition:none!important}
+}
+
+@media print{.contents,.control-row,.toggle{display:none}
+body{background:white}
+.chapter{break-inside:avoid}
+.hero{padding-top:20px}
+.wrap{max-width:none}
+.hero-stage{break-inside:avoid}
+}
+
+
+/* Course context, original reference, and worked checks. */
+.skip-link{position:absolute;z-index:30;left:20px;top:12px;padding:10px 16px;background:var(--ink);color:white;border-radius:8px;transform:translateY(-180%)}
+
+.skip-link:focus{transform:translateY(0)}
+
+summary:focus-visible,.matrix-scroll:focus-visible{outline:3px solid var(--amber);outline-offset:5px}
+
+.lesson-title{font-size:22px;font-weight:650;letter-spacing:-.02em;margin:0 0 12px}
+
+.course-meta{font-size:12px;color:var(--muted);margin:14px 0 20px}
+
+.course-nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px 18px;font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+
+.course-nav .current-lesson{color:var(--ink);font-weight:750}
+
+.course-nav .groundwork{color:var(--muted)}
+
+.course-nav a{display:inline-block;padding:4px 0}
+
+.course-nav .reference-link{margin-left:auto;font-weight:700}
+
+.hero .hero-intro{font-size:18px;max-width:790px}
+
+.hero .hero-stage{margin-top:25px}
+
+.publication-note{padding:14px 18px;border:1px solid var(--line);border-radius:10px;font-size:13px;margin:22px 0}
+
+.original-formula{margin:32px 0 0;scroll-margin-top:28px}
+
+.reference-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+
+.reference-heading h3{font-size:20px;margin:0;letter-spacing:-.02em}
+
+.reference-heading a{font-size:12px;white-space:nowrap}
+
+.original-formula img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:white}
+
+.original-formula figcaption{font-size:13px;color:var(--muted);max-width:800px;margin-top:14px}
+
+.original-formula figcaption p{margin:0 0 8px}
+
+.knowledge-checks{display:grid;gap:12px}
+
+.knowledge-checks details{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+.knowledge-checks summary{padding:19px 22px;cursor:pointer;font-weight:650;font-size:15px}
+
+.knowledge-checks details[open] summary{border-bottom:1px solid var(--line);background:var(--blue-soft)}
+
+.worked-answer{padding:19px 22px;font-size:14px}
+
+.worked-answer p{margin:0 0 12px}
+
+.worked-answer p:last-child{margin-bottom:0}
+
+.worked-answer .math{font-size:19px;white-space:normal}
+
+.footer nav{display:flex;flex-wrap:wrap;gap:16px}
+
+@media(max-width:760px){
+ .hero h1{font-size:clamp(40px,8.5vw,55px)}
+
+ .hero .hero-intro{font-size:16px}
+
+ .lesson-title{font-size:20px}
+
+ .course-meta{margin:12px 0 16px}
+
+ .course-nav{gap:7px 15px}
+
+ .course-nav .reference-link{margin-left:0}
+
+ .reference-heading{align-items:start;flex-direction:column;gap:5px}
+
+ .knowledge-checks summary,.worked-answer{padding:16px}
+
+ .footer{flex-wrap:wrap}
+
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to course lesson</a>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="icon-the" viewBox="0 0 110 90"><path d="M18 20Q35 14 54 23Q72 14 92 20V72Q73 67 55 76Q36 68 18 73Z" fill="#dfe8ff" stroke="#182746" stroke-width="2.8" stroke-linejoin="round"/><path d="M54 23V76M24 26Q38 23 48 28M62 28Q76 22 85 26" fill="none" stroke="#182746" stroke-width="2.2"/><path d="M30 10L37 15M75 8L72 14" stroke="#e4a338" stroke-width="3" stroke-linecap="round"/><text x="55" y="55" text-anchor="middle" fill="#3457d5" font-family="Georgia,serif" font-size="21" font-weight="bold">The</text><path d="M63 61H82M28 61H45" stroke="#94a8d8" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="icon-cat" viewBox="0 0 110 90"><path d="M25 40L23 14L44 27Q55 23 66 27L88 14L85 42Q96 65 76 75Q53 85 32 73Q16 65 25 40Z" fill="#f6bd65" stroke="#182746" stroke-width="2.8" stroke-linejoin="round"/><path d="M29 24L31 39L41 31M80 24L70 32L80 39" fill="#f68e72" stroke="#182746" stroke-width="1.8" stroke-linejoin="round"/><path d="M43 49L43 53M68 49L68 53" stroke="#182746" stroke-width="3.3" stroke-linecap="round"/><path d="M51 58L59 58L55 63Z" fill="#182746"/><path d="M55 63Q48 70 44 64M55 63Q62 70 66 64M32 58L15 54M32 64L13 66M78 58L96 54M79 64L98 67" fill="none" stroke="#182746" stroke-width="2" stroke-linecap="round"/><path d="M50 28L53 37M61 28L59 37" stroke="#cc8542" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="icon-ate" viewBox="0 0 110 90"><ellipse cx="58" cy="47" rx="28" ry="29" fill="#e7f3ef" stroke="#182746" stroke-width="2.8"/><ellipse cx="58" cy="47" rx="18" ry="19" fill="#fff" stroke="#82b7af" stroke-width="1.8"/><path d="M17 21V43Q17 48 23 48Q29 48 29 43V21M23 21V76M94 21Q87 34 87 49H94V76M94 21V49" fill="none" stroke="#182746" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 49Q53 35 66 42Q72 50 61 57Q50 62 48 49Z" fill="#e4a338" stroke="#182746" stroke-width="2"/><path d="M53 43L61 51M58 40L67 47" stroke="#fff1d7" stroke-width="2"/><path d="M51 10L50 5M65 11L68 6" stroke="#e4a338" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="icon-fish" viewBox="0 0 110 90"><path d="M78 46L98 29V66L78 52Q56 82 20 49Q51 16 78 46Z" fill="#83c6ee" stroke="#182746" stroke-width="2.8" stroke-linejoin="round"/><path d="M48 29L54 17L67 29M48 65L57 76L65 64" fill="#4a99d5" stroke="#182746" stroke-width="2.3" stroke-linejoin="round"/><path d="M42 32Q57 48 43 64" fill="none" stroke="#182746" stroke-width="2"/><circle cx="32" cy="46" r="3" fill="#182746"/><path d="M57 40L64 46L57 52M69 43L73 47L69 52" fill="none" stroke="#3c87c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="22" r="4" fill="none" stroke="#83c6ee" stroke-width="2"/><circle cx="9" cy="36" r="2" fill="#83c6ee"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="masthead"><a class="brand" href="/" style="color:inherit;text-decoration:none" aria-label="Bharat, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7L16 2L28 7V23L16 30L4 23Z" fill="none" stroke="#3457d5" stroke-width="2"/><path d="M4 7L16 15L28 7M16 15V30M4 23L16 15L28 23" fill="none" stroke="#3457d5" stroke-width="1.6"/><circle cx="16" cy="15" r="3" fill="#e4a338"/></svg>BHARAT</a>
+<div class="head-meta"><a href="/">Home</a><span>A visual course</span>
+<details class="contents">
+<summary>Contents</summary>
+<nav aria-label="Course lesson sections"><a href="#inputs">01 · Words into numbers</a><a href="#projections">02 · Queries, keys and values</a><a href="#scores">03 · Compare every pair</a><a href="#mask">04 · Scale and mask</a><a href="#softmax">05 · Scores into weights</a><a href="#output">06 · Mix the values</a><a href="#formula">The complete formula</a><a href="#original-formula">Original formula image</a><a href="#check-understanding">Check your understanding</a>
+</nav>
+</details>
+</div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="page-title">
+  <p class="eyebrow">A course in language models · Lesson 1</p>
+  <h1 id="page-title">LLM foundations</h1>
+  <h2 class="lesson-title">Self-attention, one calculation at a time</h2>
+  <p class="hero-intro">Learn the foundations of large language models, or LLMs, through self-attention. Follow four words through the arithmetic, then explain how a query becomes a weighted mixture of values.</p>
+  <p class="course-meta">By {{ page.author }} · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %B %Y" }}</time> · No code required</p>
+  <nav class="course-nav" aria-label="Course navigation">
+    <span class="current-lesson" aria-current="page">Current lesson · Self-attention</span>
+    <span class="groundwork">Suggested groundwork</span>
+    <a href="/tokenisers/">Tokeniser primer</a>
+    <a href="/tokenisers/build-bpe/">Build a BPE tokeniser</a>
+    <a class="reference-link" href="#original-formula">Original formula ↓</a>
+  </nav>
+  <noscript>
+<p class="publication-note">Enable JavaScript to select tokens and inspect the live calculations. The explanations, <a href="#original-formula">formula image</a>, and <a href="#check-understanding">worked answers</a> are available without it.</p></noscript>
+<div class="hero-stage">
+<div class="stage-top">
+<div class="stage-caption"><b>Choose a word.</b> See where it looks.</div><button class="toggle" aria-pressed="true" data-mask-toggle><span class="toggle-track" aria-hidden="true"></span>Causal mask <span data-mask-label>on</span></button>
+</div>
+<div class="diagram"><svg class="arcs" viewBox="0 0 760 130" preserveAspectRatio="none" aria-hidden="true" id="attention-arcs"></svg>
+<div class="tokens" id="hero-tokens">
+</div>
+</div>
+<div class="stage-bottom"><span class="info-dot" aria-hidden="true">i</span>
+<p id="hero-explanation" aria-live="polite">
+</p>
+</div>
+</div>
+<div class="legend"><span><i></i>Thicker line means more attention</span><span><i class="muted-line"></i>Future tokens are hidden when the mask is on</span>
+</div>
+<nav class="roadmap" aria-label="Calculation overview"><a href="#inputs">Token vectors</a><span class="arrow">→</span><a href="#projections">Q, K, V</a><span class="arrow">→</span><a href="#scores">Pair scores</a><span class="arrow">→</span><a href="#mask">Scale + mask</a><span class="arrow">→</span><a href="#softmax">Weights</a><span class="arrow">→</span><a href="#output">New vectors</a>
+</nav>
+</section>
+
+<section class="chapter" id="inputs">
+<div class="chapter-head"><span class="chapter-no">01</span>
+<div>
+<h2>Start with words as numbers</h2>
+<p>A token is a piece of text. For this example, each word is one token. A real tokeniser can also split a word into smaller pieces.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="split">
+<div class="prose">
+<p>A <strong>vector</strong> is an ordered list of numbers. A model represents each token with a vector. A <strong>matrix</strong> is a rectangular arrangement of numbers. Put one token vector in each row to make the input matrix <i>X</i>.</p>
+<p>We use four tokens and three numbers per token. These small numbers make the arithmetic easy to follow. The coordinates have no assigned meaning such as animal or action.</p>
+<div class="equation" style="justify-content:flex-start"><span class="math"><i>X</i> ∈ ℝ<sup><span class="blue">n</span>×<span class="amber">d</span></sup></span><span class="op">=</span><span class="math">ℝ<sup><span class="blue">4</span>×<span class="amber">3</span></sup></span>
+</div>
+</div>
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable matrix calculation" id="input-matrix">
+</div>
+</div>
+<div class="symbols">
+<div class="symbol"><span class="math">∈</span>
+<p><strong>Belongs to</strong><br><i>X</i> is a matrix in the set that follows.</p>
+</div>
+<div class="symbol"><span class="math">ℝ</span>
+<p><strong>Real numbers</strong><br>Entries can be whole numbers or decimals, including negative numbers.</p>
+</div>
+<div class="symbol"><span class="math blue"><i>n</i> = 4</span>
+<p><strong>Token count</strong><br>Four rows, one for each position in the sentence.</p>
+</div>
+<div class="symbol"><span class="math amber"><i>d</i> = 3</span>
+<p><strong>Input width</strong><br>Three columns, one for each coordinate in a token vector.</p>
+</div>
+</div>
+<p class="note">These are handpicked input vectors. In a trained transformer, the vectors come from learned embeddings and earlier layers. The model also needs information about token positions.</p>
+</div>
+</section>
+
+<section class="chapter" id="projections">
+<div class="chapter-head"><span class="chapter-no">02</span>
+<div>
+<h2>Give each token three jobs</h2>
+<p>The same input becomes a query, a key and a value. Each is a new vector, made by multiplying the input by a different weight matrix. Adjacent symbols such as XW mean matrix multiplication.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="role-grid">
+<div class="role"><span class="math blue"><i>Q</i> = <i>XW</i><sub>Q</sub></span>
+<p><strong>Query</strong><br>The vector this token uses to compare itself with other tokens.</p>
+</div>
+<div class="role"><span class="math amber"><i>K</i> = <i>XW</i><sub>K</sub></span>
+<p><strong>Key</strong><br>The vector other tokens compare their queries against.</p>
+</div>
+<div class="role"><span class="math teal"><i>V</i> = <i>XW</i><sub>V</sub></span>
+<p><strong>Value</strong><br>The information this token contributes to the final mixture.</p>
+</div>
+</div>
+<p class="body-copy">The letter <i>W</i> means a weight matrix. Its subscript names its job. A projection is this multiplication into a new set of coordinates. Each weight matrix has <i>d</i> rows and <i>d</i><sub>k</sub> columns. Here that gives us 3 × 2. In a shape, × means rows by columns.</p>
+<div class="equation"><span class="math" style="font-size:21px"><i>W</i><sub>Q</sub>, <i>W</i><sub>K</sub>, <i>W</i><sub>V</sub> ∈ ℝ<sup><span class="amber">d</span>×<span class="teal">d<sub>k</sub></span></sup></span>
+</div>
+<p class="body-copy">For a matrix product, the inner dimensions must match. Here, 4 × <strong>3</strong> times <strong>3</strong> × 2 works because both inner dimensions are 3. The outer dimensions give the result shape, 4 × 2.</p>
+<div class="vector-explainer">
+<p><span class="math teal" style="font-size:21px"><i>d</i><sub>k</sub> = 2</span> means two coordinates per query or key. In this example, values also have two coordinates. Some architectures use a separate value width, <i>d</i><sub>v</sub>.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="Projection calculation"><button role="tab" id="tab-Q" aria-controls="projection-panel" aria-selected="true" data-projection="Q">Query Q</button><button role="tab" id="tab-K" aria-controls="projection-panel" aria-selected="false" data-projection="K" tabindex="-1">Key K</button><button role="tab" id="tab-V" aria-controls="projection-panel" aria-selected="false" data-projection="V" tabindex="-1">Value V</button>
+</div>
+<div id="projection-panel" role="tabpanel" aria-labelledby="tab-Q">
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable matrix calculation">
+<div class="matrix-line" id="projection-matrices">
+</div>
+</div>
+<p class="small">Select any cell in the result matrix to see its row and column calculation.</p>
+<div class="calculation" id="projection-calculation" aria-live="polite">
+</div>
+</div>
+<p class="note">Our weight matrices are handpicked too. Training adjusts these matrices so that useful patterns receive useful attention. The same matrix applies to every token in a sequence.</p>
+</div>
+</section>
+
+<section class="chapter" id="scores">
+<div class="chapter-head"><span class="chapter-no">03</span>
+<div>
+<h2>Compare a query with every key</h2>
+<p>A dot product multiplies matching coordinates, then adds the products. It gives one score for a query and a key.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="control-row"><span>Follow the query for</span>
+<div class="mini-tokens" data-token-controls>
+</div>
+</div>
+<p class="body-copy">First, turn <i>K</i> sideways. The superscript <i>T</i> means transpose. Every row becomes a column, so one key now sits in each column.</p>
+<div class="transpose" id="transpose-view">
+</div>
+<p class="body-copy">Multiply <i>Q</i> by <i>K</i><sup>T</sup>. Each query row meets each key column. The result has four rows and four columns. Row <i>i</i> is the token receiving information. Column <i>j</i> is the token providing it.</p>
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable matrix calculation">
+<div class="matrix-line" id="score-matrices">
+</div>
+</div>
+<p class="small">Select a score cell to inspect that query and key.</p>
+<div class="calculation" id="dot-calculation" aria-live="polite">
+</div>
+</div>
+</section>
+
+<section class="chapter" id="mask">
+<div class="chapter-head"><span class="chapter-no">04</span>
+<div>
+<h2>Scale the scores, then hide the future</h2>
+<p>Two changes prepare the scores for attention weights. Divide by the square root of the key width, then add the mask.</p>
+</div>
+</div>
+<div class="chapter-body">
+<h3 class="subhead" style="margin-top:0">Keep dot products at a useful scale</h3>
+<div class="split">
+<div class="prose">
+<p>As vectors get wider, dot products tend to vary more in size. Very large scores can make softmax place almost all its weight on one token. That can make the model harder to train.</p>
+<p>Dividing by <span class="math" style="font-size:19px">√<i>d</i><sub>k</sub></span> helps control that size. Here the divisor is <span class="math" style="font-size:19px">√2 ≈ 1.414</span>. The square root is the positive number that gives 2 when multiplied by itself.</p>
+</div>
+<div class="equation"><span class="math"><span class="fraction"><span class="numerator"><i>QK</i><sup>T</sup></span><span class="denominator">√<i>d</i><sub>k</sub></span></span></span><span class="op">→</span>
+<div><span class="math" id="scale-example"></span>
+<div class="shape">One score before and after scaling</div>
+</div>
+</div>
+</div>
+<h3 class="subhead">A token can use its own past and itself</h3>
+<p class="body-copy">A causal language model predicts text using tokens already available. The representation at <em>ate</em> helps predict the next token. Allowing it to see <em>fish</em> would reveal the answer during training. The causal mask prevents a query at position <i>i</i> from using a key at a later position <i>j</i>. The diagonal contains entries whose row and column indices match. It stays visible because a token may attend to itself.</p>
+<div class="mask-rule"><span class="math"><i>M</i><sub>ij</sub> =</span>
+<div class="cases"><span class="math">0</span><span>if <i>i</i> ≥ <i>j</i></span><span class="math">−∞</span><span>if <i>i</i> &lt; <i>j</i></span>
+</div>
+</div>
+<p class="body-copy">The symbol ≥ means greater than or equal to. The symbol &lt; means less than. The symbol −∞ means negative infinity. Adding zero keeps a score. Adding negative infinity makes its attention weight zero after softmax.</p>
+<div class="control-row"><span>Query row</span>
+<div class="mini-tokens" data-token-controls>
+</div><button class="toggle" aria-pressed="true" data-mask-toggle><span class="toggle-track" aria-hidden="true"></span>Causal mask <span data-mask-label>on</span></button>
+</div>
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable matrix calculation">
+<div class="matrix-line" id="mask-matrices">
+</div>
+</div>
+<p class="small">Rows are query positions <i>i</i>. Columns are key positions <i>j</i>. Positions run from 1 to 4. The highlighted row follows your selected token.</p>
+<p class="note" id="mask-note">
+</p>
+</div>
+</section>
+
+<section class="chapter" id="softmax">
+<div class="chapter-head"><span class="chapter-no">05</span>
+<div>
+<h2>Turn each score row into weights</h2>
+<p>Softmax converts a row of scores into nonnegative weights that add to 1. Apply it separately to each row.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="control-row"><span>Follow the query for</span>
+<div class="mini-tokens" data-token-controls>
+</div><button class="toggle" aria-pressed="true" data-mask-toggle><span class="toggle-track" aria-hidden="true"></span>Causal mask <span data-mask-label>on</span></button>
+</div>
+<div class="equation"><span class="math"><i>A</i><sub>ij</sub> = <span class="fraction"><span class="numerator">e<sup>s<sub>ij</sub></sup></span><span class="denominator">∑<sub>ℓ=1</sub><sup>n</sup> e<sup>s<sub>iℓ</sub></sup></span></span></span>
+</div>
+<p class="body-copy">Call a scaled and masked score <i>s</i><sub>ij</sub>. The constant <i>e</i> is about 2.718. Raising <i>e</i> to a finite score gives a positive number. The symbol ∑ means add up. The index ℓ visits every column in the same row. Divide each exponential by their total.</p>
+<div class="score-strips" id="exponentials">
+</div>
+<div class="calculation" id="softmax-calculation">
+</div>
+<h3 class="subhead">The attention distribution</h3>
+<div class="softmax-box" id="weight-bars" aria-live="polite">
+</div>
+<p class="note">Larger scores get larger weights. A masked score has e<sup>−∞</sup> = 0, so it receives exactly zero weight. All calculations keep full precision internally. Displayed values are rounded.</p>
+</div>
+</section>
+
+<section class="chapter" id="output">
+<div class="chapter-head"><span class="chapter-no">06</span>
+<div>
+<h2>Mix the value vectors</h2>
+<p>Multiply each value vector by its attention weight. Add the results coordinate by coordinate to produce a new vector for the query token.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="control-row"><span>Build the output for</span>
+<div class="mini-tokens" data-token-controls>
+</div><button class="toggle" aria-pressed="true" data-mask-toggle><span class="toggle-track" aria-hidden="true"></span>Causal mask <span data-mask-label>on</span></button>
+</div>
+<div class="weighted-sum" id="weighted-sum">
+</div>
+<div class="output-callout" id="output-callout" aria-live="polite">
+</div>
+<h3 class="subhead">Do the same for every row</h3>
+<p class="body-copy">Collect the weights into the attention matrix <i>A</i>. The matrix multiplication <i>AV</i> performs every weighted sum at once. Four input tokens produce four new vectors.</p>
+<div class="matrix-scroll" tabindex="0" aria-label="Scrollable matrix calculation">
+<div class="matrix-line" id="output-matrices">
+</div>
+</div>
+<p class="note">One attention head produces this matrix. A transformer usually combines several heads so that they can gather different information. It then transforms and combines those results with the existing token vectors. Later layers keep updating the vectors. A final prediction layer can turn a token vector into scores for the next token.</p>
+</div>
+</section>
+
+<section class="chapter" id="formula">
+<div class="chapter-head"><span class="chapter-no">↗</span>
+<div>
+<h2>The whole calculation in one line</h2>
+<p>Every symbol now points to a step you have seen. Follow the expression from the inside outward.</p>
+</div>
+</div>
+<div class="chapter-body">
+<div class="formula-finale">
+<div class="math">Attention<span style="font-size:.7em">(<a href="#projections" class="blue">Q</a>, <a href="#projections" class="amber">K</a>, <a href="#projections" class="teal">V</a>)</span> = <a href="#softmax">softmax</a><span style="font-size:1.25em">(</span><span class="fraction"><span class="numerator"><a href="#scores" class="blue">QK<sup>T</sup></a></span><span class="denominator"><a href="#mask">√d<sub>k</sub></a></span></span> + <a href="#mask" class="amber">M</a><span style="font-size:1.25em">)</span><a href="#output" class="teal">V</a>
+</div>
+</div>
+<div class="formula-notes">
+<div><a href="#scores">Compare</a>
+<p><i>QK</i><sup>T</sup> gives a score for every query and key pair. Its shape is <i>n</i> × <i>n</i>.</p>
+</div>
+<div><a href="#softmax">Normalise</a>
+<p>Scale, add the mask, then apply softmax across each row. The result is <i>A</i>, also <i>n</i> × <i>n</i>.</p>
+</div>
+<div><a href="#output">Gather</a>
+<p>Multiply <i>A</i> by <i>V</i>. The output has shape <i>n</i> × <i>d</i><sub>k</sub> in this example.</p>
+</div>
+</div>
+<figure class="original-formula" id="original-formula" aria-labelledby="reference-heading">
+  <div class="reference-heading">
+    <h3 id="reference-heading">Original formula</h3>
+    <a href="{{ '/llm-foundations/self-attention-formula.png' | relative_url }}">Open full-size image ↗</a>
+  </div>
+  <a href="{{ '/llm-foundations/self-attention-formula.png' | relative_url }}" aria-label="Open the original self-attention formula image at full size">
+    <img src="{{ '/llm-foundations/self-attention-formula.png' | relative_url }}" width="2302" height="978" loading="lazy" alt="Section 1.3.5, Self-Attention Mechanism. Q, K and V are projections of X. Attention is softmax of QK transpose divided by the square root of d_k, plus M, multiplied by V. The causal mask is zero when i is at least j and negative infinity otherwise.">
+  </a>
+  <figcaption>
+    <p>The first sentence describes unrestricted self-attention, where every token can use every position. The mask M in the equation limits each token to itself and earlier positions. Future positions receive zero attention weight.</p>
+    <p>Turn the causal mask off in the demo to compare the two cases. The image uses the same width for queries, keys and values. Our toy example does too.</p>
+  </figcaption>
+</figure>
+<p class="body-copy" style="margin-top:30px">The word <em>self</em> means that queries, keys and values all come from the same input sequence. Each token uses the sequence to update its own representation.</p>
+</div>
+</section>
+
+<section class="chapter" id="check-understanding" aria-labelledby="check-title">
+  <div class="chapter-head">
+    <span class="chapter-no" aria-hidden="true">✓</span>
+    <div>
+      <h2 id="check-title">Check your understanding</h2>
+      <p>Try each question before opening its worked answer. Use the linked steps to check your reasoning against the live example.</p>
+    </div>
+  </div>
+  <div class="chapter-body knowledge-checks">
+    <details>
+      <summary>With the causal mask on, what is the output for <em>The</em>?</summary>
+      <div class="worked-answer">
+        <p><em>The</em> is at position 1, so only its own key is visible. Softmax gives that position all the weight. The attention row is <span class="math">[1, 0, 0, 0]</span>, and the output is its value vector <span class="math">[1, 0]</span>.</p>
+        <p>Select <em>The</em> in <a href="#mask">step 4, scale and mask</a>, then inspect <a href="#output">step 6, mix the values</a>. With the mask off, the other positions also contribute.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Why does QK transpose have shape 4 × 4?</summary>
+      <div class="worked-answer">
+        <p>Q has four query rows and two coordinates per row, so its shape is 4 × 2. Transposing K changes its shape from 4 × 2 to 2 × 4. The inner dimensions match, and the product has shape 4 × 4. Each entry compares one query with one key.</p>
+        <p>Multiplying those 4 × 4 attention weights by the 4 × 2 value matrix gives a 4 × 2 output. Revisit <a href="#scores">step 3, compare every pair</a>, and <a href="#output">step 6, mix the values</a>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>For <em>ate</em>, why is the causal output approximately [0.424, 1.436]?</summary>
+      <div class="worked-answer">
+        <p>The scaled and masked scores for <em>ate</em> are approximately <span class="math">[0, 1.414, 0.707, −∞]</span>. Softmax gives weights of about <span class="math">[0.140, 0.576, 0.284, 0]</span>.</p>
+        <p>The visible value vectors are <span class="math">[1, 0]</span>, <span class="math">[0, 2]</span>, and <span class="math">[1, 1]</span>. The first output coordinate is approximately <span class="math">0.140 + 0.284 = 0.424</span>. The second is <span class="math">0.576 × 2 + 0.284 = 1.436</span>. <em>fish</em> contributes zero because it is in the future.</p>
+        <p>Select <em>ate</em> with the mask on in <a href="#softmax">step 5, scores into weights</a>, then inspect <a href="#output">step 6</a>. The demo keeps full precision before rounding.</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <span>LLM foundations · Bharat</span>
+  <nav aria-label="Footer navigation"><a href="/">Home</a><a href="#page-title">Back to the lesson ↑</a><a href="#check-understanding">Worked answers</a>
+</nav>
+</footer>
+</div>
+<script>
+'use strict';
+const words=['The','cat','ate','fish'];
+const icons=['the','cat','ate','fish'];
+const X=[[1,0,0],[0,1,0],[0,0,1],[1,1,0]];
+const W={Q:[[0,1],[1,1],[1,0]],K:[[0,1],[2,0],[1,1]],V:[[1,0],[0,2],[1,1]]};
+const transpose=a=>a[0].map((_,c)=>a.map(r=>r[c]));
+const mul=(a,b)=>a.map(r=>transpose(b).map(c=>r.reduce((s,v,k)=>s+v*c[k],0)));
+const P={Q:mul(X,W.Q),K:mul(X,W.K),V:mul(X,W.V)};
+const raw=mul(P.Q,transpose(P.K));
+let selected=2,causal=true,projection='Q',projectionCell=[2,0],scoreColumn=1;
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const fmt=(v,p=3)=>v===-Infinity?'−∞':Math.abs(v)<1e-10?'0':Number.isInteger(v)?String(v):v.toFixed(p);
+const pct=v=>(v*100).toFixed(1)+'%';
+const wordList=items=>items.length<3?items.join(' and '):items.slice(0,-1).join(', ')+', and '+items[items.length-1];
+const vec=(a,p=3)=>'['+a.map(v=>fmt(v,p)).join(', ')+']';
+const shape=(a,b)=>'<div class="shape">'+a+' rows × '+b+' columns</div>';
+function matrix(a,{label='',rows=null,active=-1,column=-1,columns=null,warm=false,interactive=null,chosen=null,wide=false,heat=false,dim=''}={}){
+ let h='<div class="matrix-block">'+(label?'<div class="matrix-label">'+label+'</div>':'')+'<div class="matrix-wrap">';
+ if(rows)h+='<div class="row-labels">'+rows.map((v,i)=>'<span class="'+(i===active?'active':'')+'">'+v+'</span>').join('')+'</div>';
+ if(columns)h+='<div class="matrix-with-columns"><div class="column-labels" style="grid-template-columns:repeat('+a[0].length+','+(wide?'57px':'42px')+')">'+columns.map((v,j)=>'<span class="'+(j===column?'active':'')+'">'+v+'</span>').join('')+'</div>';
+ h+='<div class="matrix" role="'+(interactive?'group':'img')+'" aria-label="'+label.replace(/<[^>]*>/g,'')+' matrix" style="grid-template-columns:repeat('+a[0].length+',auto)">';
+ a.forEach((r,i)=>r.forEach((v,j)=>{let cl='cell'+(wide?' wide':'')+(i===active?' row-active':'')+(j===column||warm&&i===active?' column-active':'')+(chosen&&chosen[0]===i&&chosen[1]===j?' selected':'')+(v===-Infinity?' masked':'');let st=heat&&v>0?' style="background:rgba(52,87,213,'+(0.04+v*.22)+')"':'';h+='<'+(interactive?'button':'span')+' class="'+cl+'"'+st+(interactive?' data-'+interactive+'="'+i+','+j+'" aria-label="'+label.replace(/<[^>]*>/g,'')+' row '+(i+1)+' column '+(j+1)+' equals '+fmt(v)+'"':'')+'>'+fmt(v)+'</'+(interactive?'button':'span')+'>';}));
+ return h+'</div>'+(columns?'</div>':'')+'</div>'+(dim?'<div class="shape">'+dim+'</div>':shape(a.length,a[0].length))+'</div>';
+}
+function current(){
+ const scores=raw.map((r,i)=>r.map((v,j)=>causal&&j>i?-Infinity:v/Math.sqrt(2)));
+ const exp=scores.map(r=>r.map(v=>Math.exp(v)));
+ const attention=exp.map(r=>{const total=r.reduce((a,b)=>a+b,0);return r.map(v=>v/total)});
+ return {scores,exp,attention,out:mul(attention,P.V)};
+}
+function controls(){
+ $$('[data-token-controls]').forEach(el=>el.innerHTML=words.map((w,i)=>'<button data-token="'+i+'" aria-pressed="'+(i===selected)+'">'+w+'</button>').join(''));
+ $$('[data-mask-toggle]').forEach(el=>{el.setAttribute('aria-pressed',String(causal));el.querySelector('[data-mask-label]').textContent=causal?'on':'off'});
+}
+function hero(c){
+ const weights=c.attention[selected];
+ $('#hero-tokens').innerHTML=words.map((w,i)=>'<button class="token'+(i===selected?' active':'')+(causal&&i>selected?' masked':'')+'" data-token="'+i+'" aria-pressed="'+(i===selected)+'" aria-label="Select '+w+' at position '+(i+1)+'"><svg class="illustration" viewBox="0 0 110 90" aria-hidden="true"><use href="#icon-'+icons[i]+'"></use></svg><span class="token-word">'+w+'</span><span class="token-index">position '+(i+1)+'</span><span class="percent">'+(causal&&i>selected?'0% · hidden':pct(weights[i]))+'</span></button>').join('');
+ const pos=[95,285,475,665],sx=pos[selected];
+ $('#attention-arcs').innerHTML=weights.map((v,j)=>{const tx=pos[j],isMasked=causal&&j>selected;let path;if(j===selected){path='M '+sx+' 121 C '+(sx-47)+' 52 '+(sx+47)+' 52 '+sx+' 121'}else{const apex=Math.max(9,70-Math.abs(selected-j)*17);path='M '+sx+' 121 C '+sx+' '+apex+' '+tx+' '+apex+' '+tx+' 121'}return '<path d="'+path+'" fill="none" stroke="'+(isMasked?'#cbd3df':'#3457d5')+'" stroke-width="'+(isMasked?1.5:2+v*10)+'" opacity="'+(isMasked?0.65:0.25+v*.75)+'"'+(isMasked?' stroke-dasharray="4 6"':'')+'/><circle cx="'+tx+'" cy="121" r="'+(isMasked?3:3+v*3)+'" fill="'+(isMasked?'#cbd3df':'#3457d5')+'"/>';}).join('');
+ const best=weights.indexOf(Math.max(...weights));const ties=weights.filter(v=>Math.abs(v-weights[best])<1e-9).length>1;
+ $('#hero-explanation').innerHTML='For the word <strong>'+words[selected]+'</strong>, '+(ties?'the largest attention weight is <strong>'+pct(weights[best])+'</strong> for each of '+wordList(weights.map((v,i)=>Math.abs(v-weights[best])<1e-9?words[i]:null).filter(Boolean))+'.':'the largest attention weight goes to <strong>'+words[best]+'</strong> at <strong>'+pct(weights[best])+'</strong>.')+(causal&&selected<3?(selected===0?' Only the first token is visible.':selected===1?' Only the first two tokens are visible.':' Only the first three tokens are visible. The word fish is still hidden.'):causal?' All four positions are available at the last token.':' The mask is off, so it can use all four positions.')+' These percentages come from the toy numbers below.';
+}
+function renderProjection(){
+ const [r,col]=projectionCell;
+ $('#projection-matrices').innerHTML=matrix(X,{label:'X',rows:words,active:r,dim:'<span class="n">4</span> × <span class="d">3</span>'})+'<span class="op">×</span>'+matrix(W[projection],{label:'W<sub>'+projection+'</sub>',column:col,dim:'<span class="d">3</span> × <span class="dk">2</span>'})+'<span class="op">=</span>'+matrix(P[projection],{label:projection,rows:words,active:r,interactive:'projection-cell',chosen:projectionCell,dim:'<span class="n">4</span> × <span class="dk">2</span>'});
+ const terms=X[r].map((v,k)=>v+' × '+W[projection][k][col]);
+ $('#projection-calculation').innerHTML='<div class="label">'+words[r]+' · output coordinate '+(col+1)+'</div><div class="math">'+terms.join(' + ')+' = <strong>'+P[projection][r][col]+'</strong></div><p>Take row '+(r+1)+' of X, '+vec(X[r])+', and column '+(col+1)+' of W<sub>'+projection+'</sub>, '+vec(W[projection].map(x=>x[col]))+'. Multiply matching entries and add. Repeat for each output cell.</p><p>The first three input rows each select one row of W<sub>'+projection+'</sub>. The input for fish is [1, 1, 0], so its projection adds the first two rows of W<sub>'+projection+'</sub>. Select fish to inspect that addition.</p>';
+ $$('#projections [role=tab]').forEach(el=>{const active=el.dataset.projection===projection;el.setAttribute('aria-selected',String(active));el.tabIndex=active?0:-1});
+ $('#projection-panel').setAttribute('aria-labelledby','tab-'+projection);
+}
+function renderScores(){
+ $('#transpose-view').innerHTML='<div>'+matrix(P.K,{label:'K',rows:words,active:scoreColumn,warm:true})+'</div><span class="op">→</span><div>'+matrix(transpose(P.K),{label:'K<sup>T</sup>',column:scoreColumn,columns:words,dim:'2 rows × 4 columns'})+'<div class="matrix-caption">Columns follow The, cat, ate, fish</div></div>';
+ $('#score-matrices').innerHTML=matrix(P.Q,{label:'Q',rows:words,active:selected})+'<span class="op">×</span>'+matrix(transpose(P.K),{label:'K<sup>T</sup>',column:scoreColumn})+'<span class="op">=</span>'+matrix(raw,{label:'QK<sup>T</sup>',rows:words,columns:words,active:selected,interactive:'score-cell',chosen:[selected,scoreColumn]});
+ $('#dot-calculation').innerHTML='<div class="label">Query '+words[selected]+' · key '+words[scoreColumn]+'</div><div class="math">'+P.Q[selected].map((v,k)=>v+' × '+P.K[scoreColumn][k]).join(' + ')+' = <strong>'+raw[selected][scoreColumn]+'</strong></div><p>The query '+vec(P.Q[selected])+' meets the key '+vec(P.K[scoreColumn])+'. This raw score measures their match using our toy projections. A score has meaning relative to the other scores in its row.</p>';
+}
+function renderMask(c){
+ const mask=raw.map((r,i)=>r.map((_,j)=>causal&&j>i?-Infinity:0));
+ $('#scale-example').innerHTML=raw[selected][scoreColumn]+' ÷ √2 ≈ '+fmt(raw[selected][scoreColumn]/Math.sqrt(2));
+ $('#mask-matrices').innerHTML=matrix(raw.map(r=>r.map(v=>v/Math.sqrt(2))),{label:'Scaled scores',rows:['i = 1','i = 2','i = 3','i = 4'],active:selected,wide:true})+'<span class="op">+</span>'+matrix(mask,{label:causal?'M · causal mask':'M · mask off',active:selected})+'<span class="op">=</span>'+matrix(c.scores,{label:'s · scores for softmax',active:selected,wide:true});
+ $('#mask-note').textContent=causal?'The causal mask is on. Every entry above the diagonal is negative infinity. The selected row can use its current token and all earlier tokens.':'The causal mask is off. M is a zero matrix, so every token can use every position. Try turning it on to see which entries disappear.';
+}
+function renderSoftmax(c){
+ const ex=c.exp[selected],total=ex.reduce((a,b)=>a+b,0),weights=c.attention[selected];
+ $('#exponentials').innerHTML=words.map((w,j)=>'<div class="score-strip'+(ex[j]===0?' masked':'')+'"><div class="word">'+w+'</div><div class="value">'+fmt(c.scores[selected][j])+'</div><div class="small">e<sup>'+fmt(c.scores[selected][j])+'</sup> ≈ '+fmt(ex[j])+'</div></div>').join('');
+ const j=Math.min(scoreColumn,causal?selected:3);
+ $('#softmax-calculation').innerHTML='<div class="label">Add this row, then divide</div><div class="math" style="font-size:19px">'+ex.map(v=>fmt(v)).join(' + ')+' ≈ '+fmt(total)+'</div><p>For '+words[j]+', the weight is '+fmt(ex[j])+' ÷ '+fmt(total)+' ≈ '+fmt(weights[j])+' = '+pct(weights[j])+'. Use the unrounded exponentials for the exact result.</p>';
+ $('#weight-bars').innerHTML=words.map((w,j)=>'<div class="softmax-row"><span class="word">'+w+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(weights[j]*100)+'%"></div><span class="bar-label">'+(ex[j]===0?'Hidden by the mask':fmt(ex[j])+' ÷ '+fmt(total))+'</span></div><span class="weight">'+pct(weights[j])+'</span></div>').join('')+'<div class="softmax-total"><span>One complete row of A for '+words[selected]+'</span><strong>Total = 1 = 100%</strong></div>';
+}
+function renderOutput(c){
+ const weights=c.attention[selected];
+ $('#weighted-sum').innerHTML=words.map((w,j)=>'<div class="mix-row'+(weights[j]===0?' masked':'')+'"><strong>'+w+'</strong><span>'+fmt(weights[j])+'</span><span>×</span><span class="math">'+vec(P.V[j])+'</span><span>=</span><span class="mix-value">'+vec(P.V[j].map(v=>v*weights[j]))+'</span></div>').join('');
+ $('#output-callout').innerHTML='<p>Add the four contributions.<br><strong>The new vector for '+words[selected]+'</strong></p><span class="math">'+vec(c.out[selected])+'</span>';
+ $('#output-matrices').innerHTML=matrix(c.attention,{label:'A · attention weights',rows:words,columns:words,active:selected,wide:true,heat:true})+'<span class="op">×</span>'+matrix(P.V,{label:'V · values'})+'<span class="op">=</span>'+matrix(c.out,{label:'AV · output',rows:words,active:selected,wide:true});
+}
+function render(){const c=current();controls();hero(c);renderProjection();renderScores();renderMask(c);renderSoftmax(c);renderOutput(c);requestAnimationFrame(()=>$$('.matrix-scroll').forEach(el=>el.classList.toggle('has-overflow',el.scrollWidth>el.clientWidth+2)));$('#input-matrix').innerHTML='<div class="matrix-line">'+matrix(X,{label:'X · the input matrix',rows:words,active:selected,dim:'<span class="n">n = 4 tokens</span> × <span class="d">d = 3 coordinates</span>'})+'</div>'}
+$('#input-matrix').innerHTML='<div class="matrix-line">'+matrix(X,{label:'X · the input matrix',rows:words,active:2,dim:'<span class="n">n = 4 tokens</span> × <span class="d">d = 3 coordinates</span>'})+'</div>';
+document.addEventListener('click',e=>{
+ const token=e.target.closest('[data-token]');if(token){const source=token.closest('[data-token-controls]')||token.closest('#hero-tokens');const tokenValue=token.dataset.token;selected=+tokenValue;projectionCell=[selected,projectionCell[1]];render();const replacement=source.querySelector('[data-token="'+tokenValue+'"]');if(replacement)replacement.focus({preventScroll:true});return}
+ const toggle=e.target.closest('[data-mask-toggle]');if(toggle){causal=!causal;render();return}
+ const tab=e.target.closest('[data-projection]');if(tab){projection=tab.dataset.projection;renderProjection();return}
+ const cell=e.target.closest('[data-projection-cell]');if(cell){projectionCell=cell.dataset.projectionCell.split(',').map(Number);selected=projectionCell[0];render();$('#projection-matrices [data-projection-cell="'+projectionCell.join(',')+'"]').focus({preventScroll:true});return}
+ const score=e.target.closest('[data-score-cell]');if(score){[selected,scoreColumn]=score.dataset.scoreCell.split(',').map(Number);projectionCell=[selected,projectionCell[1]];render();$('#score-matrices [data-score-cell="'+selected+','+scoreColumn+'"]').focus({preventScroll:true});return}
+ const link=e.target.closest('.contents a');if(link)link.closest('details').open=false;
+});
+document.addEventListener('keydown',e=>{const tab=e.target.closest('[data-projection]');if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const names=['Q','K','V'];let i=names.indexOf(projection);i=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;projection=names[i];renderProjection();$('#tab-'+projection).focus()});
+render();
+window.attentionLesson={X,W,P,raw,transpose,mul,current,get state(){return {selected,causal,projection,projectionCell,scoreColumn}}};
+</script>
+</body>
+</html>
