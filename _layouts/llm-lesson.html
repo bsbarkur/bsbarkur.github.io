@@ -30,12 +30,13 @@
         <li><a href="{{ '/llm-foundations/' | relative_url }}"{% if page.lesson == 1 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">1</span>Self-attention</a></li>
         <li><a href="{{ '/llm-foundations/attention-cost/' | relative_url }}"{% if page.lesson == 2 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">2</span>Attention cost</a></li>
         <li><a href="{{ '/llm-foundations/flash-attention/' | relative_url }}"{% if page.lesson == 3 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">3</span>FlashAttention</a></li>
+        <li><a href="{{ '/llm-foundations/layer-normalization/' | relative_url }}"{% if page.lesson == 4 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">4</span>LayerNorm</a></li>
       </ol>
     </nav>
   </div>
   <main class="wrap" id="main">
     <header class="lesson-header">
-      <p class="lesson-eyebrow">LLM foundations · Lesson {{ page.lesson }} of 3</p>
+      <p class="lesson-eyebrow">LLM foundations · Lesson {{ page.lesson }} of 4</p>
       <h1 id="page-title">{{ page.title | escape }}</h1>
       <p class="lesson-intro">{{ page.description | escape }}</p>
     </header>
@@ -43,9 +44,12 @@
     <nav class="lesson-pagination" aria-label="Continue the course">
       {% if page.lesson == 2 %}
       <a class="lesson-page-link" rel="prev" href="{{ '/llm-foundations/' | relative_url }}"><span>Previous lesson</span><strong>← Self-attention</strong></a>
-      <a class="lesson-page-link lesson-page-link-next" rel="next" href="{{ '/llm-foundations/flash-attention/' | relative_url }}"><span>Next lesson · 3 of 3</span><strong>FlashAttention and GPU memory →</strong></a>
+      <a class="lesson-page-link lesson-page-link-next" rel="next" href="{{ '/llm-foundations/flash-attention/' | relative_url }}"><span>Next lesson · 3 of 4</span><strong>FlashAttention and GPU memory →</strong></a>
       {% elsif page.lesson == 3 %}
       <a class="lesson-page-link" rel="prev" href="{{ '/llm-foundations/attention-cost/' | relative_url }}"><span>Previous lesson</span><strong>← Why attention gets expensive</strong></a>
+      <a class="lesson-page-link lesson-page-link-next" rel="next" href="{{ '/llm-foundations/layer-normalization/' | relative_url }}"><span>Next lesson · 4 of 4</span><strong>How LayerNorm helps training →</strong></a>
+      {% elsif page.lesson == 4 %}
+      <a class="lesson-page-link" rel="prev" href="{{ '/llm-foundations/flash-attention/' | relative_url }}"><span>Previous lesson</span><strong>← FlashAttention and GPU memory</strong></a>
       <a class="lesson-page-link" href="{{ '/llm-foundations/' | relative_url }}"><span>Return to the start</span><strong>Self-attention →</strong></a>
       {% endif %}
     </nav>
