@@ -1,0 +1,145 @@
+---
+layout: tokeniser
+title: "Build a byte-level BPE tokeniser in Python, Part 2"
+author: Bharat
+date: 2026-12-26 08:01:00 +0530
+permalink: /tokenisers/build-bpe/
+part: 2
+excerpt: "Build and train a small byte-level BPE tokeniser in Python, with a Kannada and English merge lab."
+tags: [tokenisation, Kannada, language models, BPE]
+styles:
+  - /tokenisers/primer.css
+  - /tokenisers/build-bpe/build.css
+  - /tokenisers/build-bpe/lab.css
+scripts:
+  - /tokenisers/build-bpe/lab.js
+---
+    <article>
+      <header class="article-header build-header prose">
+        <p class="eyebrow">Part 2 · a small Python implementation</p>
+        <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %B %Y" }}</time> · {{ page.author }}</p>
+        <h1>Build a byte-level BPE tokeniser in Python</h1>
+        <p class="standfirst">Start with bytes. Count neighbouring pairs. Give the most common pair a new ID, then repeat.</p>
+        <p>That is enough to train a small byte pair encoding tokeniser, or BPE. We'll build one with Python's standard library and watch it learn pieces of <code>rain</code> and <span lang="kn">ಮಳೆ</span>. If tokens and IDs are new to you, start with <a href="/tokenisers/">the visual primer</a>.</p>
+      </header>
+      <noscript><p class="prose publication-note">Open <a href="https://bsbarkur.github.io{{ page.url }}">this article online</a> with JavaScript enabled to use the interactive figures and lab.</p></noscript>
+
+
+      <div class="run-card wide">
+        <div class="figure-heading"><span class="figure-label">Try the finished version</span><a href="/tokenisers/build-bpe/bpe.py" download>Download bpe.py ↓</a></div>
+        <pre tabindex="0" aria-label="Run the Python script"><code>python3 bpe.py</code></pre>
+        <p>Save the file, open a terminal in its folder, and run this command with Python 3.7 or newer. It prints the learned rules, encodes unseen words, and compares two training mixtures. The code below builds the same functions in order.</p>
+      </div>
+
+      <nav class="article-nav wide" aria-label="Article sections">
+        <a href="#bytes">Start with bytes</a><a href="#merge">Replace a pair</a><a href="#train">Train the rules</a><a href="#merge-lab">Try the merge lab</a><a href="#encode">Encode new text</a><a href="#mixture">Change the data</a><a href="#limits">What comes next</a>
+      </nav>
+
+      <section id="bytes">
+        <div class="prose">
+          <h2>Every byte gets an ID</h2>
+          <p>UTF-8 represents text as bytes, each an integer between 0 and 255. We'll use those integers as our first 256 token IDs. This gives us a starting vocabulary that can represent any UTF-8 text, including words absent from the training data.</p>
+          <p>Our six training samples are separate strings. Repeated samples increase pair counts. We never count a pair across the end of one sample and the start of another.</p>
+        </div>
+        <div class="build-code wide"><div class="code-heading"><strong>The training data</strong><span>Keep this for the final step</span></div><pre tabindex="0"><code>samples = ["rain", "rain", "rainy", "ಮಳೆ", "ಮಳೆ", "ಮಳೆಗೆ"]
+budget = 11</code></pre></div>
+        <div class="prose"><p>The budget is the maximum number of new tokens to learn. Eleven merges can grow our vocabulary from 256 to 267 entries. Some byte entries will never occur in this tiny corpus. We keep them so new text can still be encoded.</p></div>
+      </section>
+
+      <section id="merge">
+        <div class="prose"><h2>Replace one pair, left to right</h2><p>First, write a helper that replaces every non-overlapping occurrence of a chosen pair. When the pair matches, consume two IDs. Otherwise, copy one ID and move on.</p></div>
+        <div class="build-code wide"><div class="code-heading"><strong>1. Replace a pair</strong><span>bpe.py</span></div><pre tabindex="0"><code>from collections import Counter
+
+
+def merge(ids, pair, new_id):
+    result = []
+    i = 0
+    while i &lt; len(ids):
+        if i + 1 &lt; len(ids) and (ids[i], ids[i + 1]) == pair:
+            result.append(new_id)
+            i += 2
+        else:
+            result.append(ids[i])
+            i += 1
+    return result</code></pre></div>
+        <div class="prose"><p>Overlaps matter. The byte IDs for <code>aaa</code> are <code>[97, 97, 97]</code>. Counting sees two adjacent occurrences of <code>(97, 97)</code>. Replacing that pair with ID <code>256</code> gives <code>[256, 97]</code>. The middle byte cannot belong to two replacements.</p><p>A one-byte input passes through unchanged. An empty input returns an empty list.</p></div>
+      </section>
+
+      <section id="train">
+        <div class="prose"><h2>Count, choose, merge, repeat</h2><p>Training keeps a list of IDs for each sample. A <code>Counter</code> counts every adjacent pair in those lists. We choose the most common pair, assign the next ID, and update every sample before counting again.</p><p><code>zip(ids, ids[1:])</code> pairs each ID with the next one. For <code>rain</code>, the IDs are <code>[114, 97, 105, 110]</code>, so the first two pairs are <code>(114, 97)</code> and <code>(97, 105)</code>.</p></div>
+        <div class="build-code wide"><div class="code-heading"><strong>2. Learn the merge rules</strong><span>bpe.py</span></div><pre tabindex="0"><code>def train(samples, budget):
+    documents = [list(text.encode("utf-8")) for text in samples]
+    merges = {}
+    vocab = {i: bytes([i]) for i in range(256)}
+
+    for _ in range(budget):
+        counts = Counter()
+        for ids in documents:
+            counts.update(zip(ids, ids[1:]))
+        if not counts:
+            break
+
+        pair = max(counts, key=counts.get)
+        new_id = 256 + len(merges)
+        merges[pair] = new_id
+        vocab[new_id] = vocab[pair[0]] + vocab[pair[1]]
+        documents = [merge(ids, pair, new_id) for ids in documents]
+
+    return merges, vocab</code></pre></div>
+        <div class="prose"><p><code>merges</code> records each pair and its new ID in training order. <code>vocab</code> records the bytes represented by every ID. A merged token's bytes are the bytes of its left token followed by its right token.</p><p>Python dictionaries preserve insertion order. If counts tie, <code>max</code> chooses the first pair encountered as we scan the samples from left to right. That makes this example repeatable. We allow pairs seen only once and stop early when no sample has a pair left.</p><h3>Trace the first Kannada merge</h3><p>The pair <code>(224, 178)</code>, written as <code>E0 B2</code> in hexadecimal, occurs seven times across the three Kannada samples. It wins the first round and becomes ID <code>256</code>.</p></div>
+        <figure class="first-merge wide">
+          <div class="figure-heading"><span class="figure-label" lang="kn">ಮಳೆ</span><span class="data-badge">9 bytes → 7 tokens after one rule</span></div>
+          <div class="byte-trace"><span class="trace-label">Before</span><code>[<mark>224, 178</mark>, 174, <mark>224, 178</mark>, 179, 224, 179, 134]</code></div>
+          <div class="byte-trace"><span class="trace-label">After</span><code>[<mark>256</mark>, 174, <mark>256</mark>, 179, 224, 179, 134]</code></div>
+          <figcaption>ID 256 holds the two bytes <code>E0 B2</code>. They are only part of a Kannada character. Both <span lang="kn">ಮ</span> and <span lang="kn">ಳ</span> start with those two bytes. Their third bytes differ.</figcaption>
+        </figure>
+        <div class="prose"><h3>Step through the training run</h3><p>Each step recounts pairs after the previous replacement. The holdouts show what those rules do to words the trainer never saw. The English example <code>rains</code> and the Kannada example <span lang="kn">ಮಳೆಯು</span> illustrate different endings.</p></div>
+        <div class="wide" id="merge-lab"></div>
+        <div class="prose"><p class="build-note">The <a href="https://aclanthology.org/P16-1162/">subword BPE paper by Sennrich, Haddow, and Birch</a> explains learning useful subword units through repeated pair merges. Here we start from bytes and keep the whole sample together. OpenAI's <a href="https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py">educational BPE implementation</a> shows a related byte-level trainer.</p></div>
+      </section>
+
+      <section id="encode">
+        <div class="prose"><h2>Use the learned rules on new text</h2><p>Training chooses rules. Encoding applies those saved rules to a new string without changing them or recounting its pairs. Start with the new string's bytes, then replay the merges in order.</p></div>
+        <div class="build-code wide"><div class="code-heading"><strong>3. Encode and decode</strong><span>bpe.py</span></div><pre tabindex="0"><code>def encode(text, merges):
+    ids = list(text.encode("utf-8"))
+    for pair, new_id in merges.items():
+        ids = merge(ids, pair, new_id)
+    return ids
+
+
+def decode(ids, vocab):
+    return b"".join(vocab[token_id] for token_id in ids).decode("utf-8")</code></pre></div>
+        <div class="prose"><p>A new ID can appear only in later rules, so one pass through the learned order is enough for this trainer. The first rule creates ID 256. Subsequent rules can use it to build longer pieces.</p><p>Decode the combined bytes once. Decoding individual tokens can fail because a token may contain only part of a UTF-8 character, as ID 256 does. Joining all their bytes first restores the original sequence.</p></div>
+        <div class="build-code wide"><div class="code-heading"><strong>4. Run it</strong><span>Add below the functions</span></div><pre tabindex="0"><code>samples = ["rain", "rain", "rainy", "ಮಳೆ", "ಮಳೆ", "ಮಳೆಗೆ"]
+budget = 11
+merges, vocab = train(samples, budget)
+
+for text in ["rains", "ಮಳೆಯು"]:
+    ids = encode(text, merges)
+    print(text, ids, decode(ids, vocab))</code></pre></div>
+        <div class="holdout-results wide"><div class="table-scroll" tabindex="0" aria-label="Unseen word results"><table><caption>After 11 learned merges</caption><thead><tr><th scope="col">Unseen text</th><th scope="col">UTF-8 bytes</th><th scope="col">Token IDs</th><th scope="col">Tokens</th></tr></thead><tbody><tr><td><code>rains</code></td><td>5</td><td>[261, 115]</td><td>2</td></tr><tr><td lang="kn">ಮಳೆಯು</td><td>15</td><td>[265, 256, 175, 257, 129]</td><td>5</td></tr></tbody></table></div></div>
+        <div class="prose"><p>Here, ID 261 contains <code>rain</code>, and ID 115 is the byte for <code>s</code>. ID 265 contains <span lang="kn">ಮಳೆ</span>. The remaining bytes of <span lang="kn">ಯು</span> use smaller pieces. Unfamiliar words need no unknown-word token because every byte already has an entry. Their token counts depend on which reusable pieces training learned.</p></div>
+      </section>
+
+      <section id="mixture">
+        <div class="prose"><h2>Change the data, keep the budget</h2><p>Now train with just four merges. Compare our original six samples with an English-heavy mixture that repeats the three English samples five times. The Kannada samples stay the same.</p></div>
+        <div class="build-code wide"><div class="code-heading"><strong>A small corpus experiment</strong><span>Run after the previous example</span></div><pre tabindex="0"><code>english_heavy = samples[:3] * 5 + samples[3:]
+
+for label, corpus in [("balanced", samples), ("English-heavy", english_heavy)]:
+    rules, _ = train(corpus, 4)
+    counts = [len(encode(text, rules)) for text in ["rains", "ಮಳೆಯು"]]
+    print(label, counts)</code></pre></div>
+        <div class="experiment-table wide"><table><caption>Token counts with the same four-merge budget</caption><thead><tr><th scope="col">Training mixture</th><th scope="col"><code>rains</code></th><th scope="col" lang="kn">ಮಳೆಯು</th></tr></thead><tbody><tr><th scope="row">Balanced<br>3 English + 3 Kannada samples</th><td>4</td><td>9</td></tr><tr><th scope="row">English-heavy<br>15 English + 3 Kannada samples</th><td>2</td><td>12</td></tr></tbody></table></div>
+        <div class="prose"><p>More English repetitions give English pairs more of the first four slots. <code>rains</code> gets shorter, while <span lang="kn">ಮಳೆಯು</span> needs more tokens. Both runs have the same budget, but they learn different rules.</p><p>With eleven merges, both mixtures reach two tokens for <code>rains</code> and five for <span lang="kn">ಮಳೆಯು</span>. Their IDs still differ. The balanced run assigns <code>rain</code> ID 261, while the English-heavy run assigns it ID 258. The available budget changes what this comparison tells us.</p><p>"Balanced" here means an equal number of samples in each language. Byte counts and linguistic variety can still differ. Two holdouts and six short examples demonstrate the mechanism. They cannot establish which mixture works best for a language or a model.</p></div>
+      </section>
+
+      <section class="prose" id="limits">
+        <h2>Keep the toy small, then explore</h2>
+        <p>This script recounts every pair and scans every sample after each merge. That makes the procedure easy to inspect and slow on large corpora. Real tokenisers also make choices about normalisation, splitting text before BPE, special tokens, and efficient training and encoding.</p>
+        <p>For example, <a href="https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py">tiktoken's educational encoder</a> first splits text with a regular expression and chooses applicable merges by their learned rank. Our encoder replays its rules over the whole input. Its IDs and boundaries will differ from a released model's tokeniser.</p>
+        <p>For a fuller pipeline, the <a href="https://huggingface.co/docs/tokenizers/en/pipeline">Hugging Face Tokenizers documentation</a> describes normalisation, pre-tokenisation, the tokenisation model, and post-processing. Keep the tokeniser shipped with an existing language model. This little trainer is for learning how the pieces are built.</p>
+        <div class="next-step"><p>Try changing the experiment's budget from <code>4</code> to <code>11</code>. Before running it, predict the two holdout counts for each mixture. Then print each run's merge rules and find where <code>rain</code> gets its ID.</p></div>
+      </section>
+
+      <footer class="article-footer prose build-footer"><p>The downloadable script uses only Python's standard library.</p><a href="/tokenisers/">← Part 1 · How tokenisers read Kannada and English</a><a href="/archive.html">All posts</a><a href="#main">Back to the beginning ↑</a></footer>
+    </article>
