@@ -1,0 +1,290 @@
+---
+layout: llm-lesson
+lesson: 3
+title: FlashAttention and GPU memory
+description: See where attention data lives inside a GPU, and why moving it matters.
+permalink: /llm-foundations/flash-attention/
+---
+<style>
+.fa-lesson{--fa-copper:#ab670b;--fa-copper-soft:#fff1d7;--fa-wire:#93a7cc;--fa-chip:#e9efff;--fa-chip-edge:#8fa8e5;--fa-teal:#116f67;--fa-teal-soft:#e2f5ef}
+.fa-lesson p{max-width:790px}
+.fa-lesson>.lesson-section:first-child{border-top:0;margin-top:0;padding-top:0}
+.fa-lesson .fa-kicker{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:var(--blue);margin:0 0 9px}
+.fa-hardware{margin:28px 0 20px;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.fa-figure-head{padding:24px 28px 19px;border-bottom:1px solid var(--line);display:flex;align-items:start;justify-content:space-between;gap:20px}
+.fa-figure-head h3{font-size:20px;line-height:1.3;margin:0 0 5px;letter-spacing:-.025em}
+.fa-figure-head p{font-size:13px;color:var(--muted);margin:0}
+.fa-modes{margin:0;padding:0;border:0;flex-shrink:0}
+.fa-modes legend{font-size:11px;color:var(--muted);margin:0 0 7px;padding:0}
+.fa-mode-options{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#f5f8fc}
+.fa-modes label{position:relative;font-size:12px;cursor:pointer;font-weight:650;display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid transparent;border-radius:6px;line-height:1.3}
+.fa-modes label:has(input:checked){background:#fff;border-color:#b9c9e8;box-shadow:0 2px 5px #18274608;color:var(--blue)}
+.fa-modes input{accent-color:var(--blue);margin:0;width:13px;height:13px}
+.fa-modes label:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
+.fa-package{padding:26px 28px 24px;background:linear-gradient(0deg,#f6f8fd 1px,transparent 1px),linear-gradient(90deg,#f6f8fd 1px,transparent 1px);background-size:20px 20px}
+.fa-package-label{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:18px}
+.fa-package-label::after{content:'';height:1px;background:var(--line);flex:1}
+.fa-package-grid{display:grid;grid-template-columns:minmax(0,1.45fr) 86px minmax(0,1fr);align-items:center}
+.fa-die{border:2px solid var(--fa-chip-edge);background:var(--fa-chip);padding:17px;border-radius:14px;box-shadow:inset 0 0 0 5px #ffffff80,0 5px 0 #d8e2f5;position:relative}
+.fa-die-title{font-size:15px;font-weight:750;color:#25457c;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fa-die-title small{font-size:10px;font-weight:500;color:#50688f}
+.fa-compute-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fa-block{min-height:56px;border:1px solid #b8c9ed;border-radius:5px;background:#f9fbff;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;align-content:center}
+.fa-block i{height:10px;background:#bccced;border-radius:2px}
+.fa-block:first-child{background:#fff;border:2px solid var(--blue);padding:6px;box-shadow:0 0 0 3px #fff}
+.fa-block:first-child i{background:#6c8bdf}
+.fa-die-note{font-size:10px;color:#50688f;margin-top:11px}
+.fa-bus{display:flex;flex-direction:column;align-items:center;gap:8px;color:#50688f;font-size:10px;text-align:center;padding:0 6px}
+.fa-bus svg{width:100%;height:44px;overflow:visible}
+.fa-hbm{border:1px solid #d9b97e;border-radius:10px;background:#fffaf0;padding:15px 13px;box-shadow:0 5px 0 #f2e1c3}
+.fa-hbm-title{font-size:15px;font-weight:750;color:#8b570c;margin-bottom:2px}
+.fa-hbm-sub{font-size:10px;color:#80643c;margin-bottom:12px}
+.fa-data{padding:7px 9px;border:1px solid #e1cca5;background:#fff;border-radius:5px;font-size:11px;display:flex;align-items:center;gap:8px;margin-top:6px;min-height:34px}
+.fa-data i{width:18px;height:18px;display:block;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 4px,#d0b485 4px 5px),repeating-linear-gradient(90deg,#f7ecd8 0 4px,#d0b485 4px 5px);flex-shrink:0}
+.fa-data b{font-weight:650}
+.fa-data.fa-intermediate{border-color:#d2a85f;background:#fff0d0}
+.fa-data.fa-output{border-color:#a6cfc3;background:#eef9f5;color:#17665f}
+.fa-data.fa-output i{background:repeating-linear-gradient(0deg,transparent 0 4px,#80b5a9 4px 5px),repeating-linear-gradient(90deg,#d9eee7 0 4px,#80b5a9 4px 5px)}
+.fa-hbm-note{font-size:10px;color:#80643c;line-height:1.5;min-height:30px;margin-top:10px}
+.fa-zoom-leader{height:34px;padding-left:37px;display:flex;align-items:center;gap:9px;color:var(--blue);font-size:10px}
+.fa-zoom-leader::before{content:'';display:block;width:31px;height:22px;border-left:2px dashed #99aee1;border-bottom:2px dashed #99aee1;border-radius:0 0 0 8px;align-self:start}
+.fa-zoom{border:1px solid #a6b9e6;border-radius:12px;background:#fff;padding:16px 19px}
+.fa-zoom-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:13px;font-size:12px;font-weight:700;color:#3c5a91}
+.fa-zoom-head small{font-size:10px;font-weight:500;color:var(--muted)}
+.fa-zoom-body{display:grid;grid-template-columns:1.15fr 82px 1fr;gap:12px;align-items:center}
+.fa-sram{border:1px solid #8fbeb5;border-radius:8px;background:var(--fa-teal-soft);padding:13px}
+.fa-unit-title{font-size:13px;font-weight:750;line-height:1.4;color:var(--fa-teal)}
+.fa-unit-sub{font-size:10px;color:#47766d;line-height:1.5;margin-top:3px}
+.fa-tiles{display:flex;gap:7px;margin:12px 0 9px}
+.fa-tile{width:39px;height:34px;border:1px solid #7bad9f;border-radius:3px;background:repeating-linear-gradient(0deg,transparent 0 7px,#92c4b6 7px 8px),repeating-linear-gradient(90deg,#fff 0 8px,#92c4b6 8px 9px);position:relative}
+.fa-tile::after{content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:750;color:#195f53;text-shadow:0 0 4px white,0 0 4px white}
+.fa-tile.fa-score{background:repeating-linear-gradient(0deg,transparent 0 7px,#b9a372 7px 8px),repeating-linear-gradient(90deg,#fff8e7 0 8px,#b9a372 8px 9px);border-color:#b69c65}
+.fa-tile.fa-score::after{font-size:9px}
+.fa-sram-note{font-size:10px;color:#47766d;line-height:1.5;min-height:30px}
+.fa-local-bus{font-size:10px;color:var(--fa-teal);text-align:center;line-height:1.4}
+.fa-local-bus svg{width:100%;height:38px;display:block}
+.fa-compute{padding:13px;border:1px solid #aebfe5;border-radius:8px;background:#f2f5fd}
+.fa-compute .fa-unit-title{color:#345795}
+.fa-units{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 10px}
+.fa-units i{height:25px;background:#c2d0f0;border:1px solid #a8bce8;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#4c6ead;font-style:normal}
+.fa-compute p{font-size:10px;color:#50688f;line-height:1.5;margin:0}
+.fa-explanation{border-top:1px solid var(--line);padding:20px 28px;background:#fbfcff}
+.fa-explanation strong{display:block;color:var(--ink);font-size:14px;font-weight:750;margin-bottom:6px}
+.fa-explanation p{font-size:13px;line-height:1.7;color:#52627d;margin:0}
+.fa-static-note{margin:0;padding:0 28px 20px;font-size:12px;color:var(--muted)}
+.fa-lesson [hidden]{display:none!important}
+.fa-hardware[data-mode=flash] .fa-intermediate{display:none}
+.fa-hardware[data-mode=flash] .fa-bus .fa-writeback{display:none}
+.fa-hardware[data-mode=flash] .fa-die{border-color:#78aca0}
+.fa-hardware[data-mode=flash] .fa-block:first-child{border-color:var(--fa-teal)}
+.fa-caption{font-size:12px;color:var(--muted);line-height:1.7;margin:13px 0 0}
+.fa-terms{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+.fa-term{padding:20px 22px;border:1px solid var(--line);background:#fff;border-radius:12px}
+.fa-term h3{font-size:16px!important;margin:0 0 8px!important}
+.fa-term p{font-size:14px;margin:0 0 10px}
+.fa-term p:last-child{margin-bottom:0}
+.fa-term .fa-example{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+.fa-capacity{background:var(--blue-soft);border-radius:12px;padding:22px 24px;margin:22px 0}
+.fa-capacity p{margin:0;font-size:14px}
+.fa-capacity .fa-equation{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:clamp(20px,3vw,29px);letter-spacing:-.02em;color:var(--blue);margin:8px 0}
+.fa-facts{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;margin-top:24px}
+.fa-fact{border-top:1px solid var(--line);padding:20px 0}
+.fa-fact h3{font-size:16px!important;margin:0 0 8px!important}
+.fa-fact p{font-size:14px;margin:0;color:#52627d}
+.fa-lesson .lesson-checks details p{font-size:14px}
+@media(max-width:760px){.fa-figure-head{flex-direction:column;padding:20px}.fa-modes{width:100%}.fa-mode-options{width:max-content;max-width:100%}.fa-package{padding:22px 20px}.fa-package-grid{grid-template-columns:minmax(0,1.3fr) 52px minmax(0,1fr)}.fa-die{padding:12px}.fa-die-title{font-size:13px;flex-direction:column;align-items:start;gap:1px}.fa-compute-grid{gap:5px}.fa-block{min-height:44px;padding:5px;gap:2px}.fa-block:first-child{padding:4px}.fa-block i{height:8px}.fa-hbm{padding:12px 10px}.fa-hbm-title{font-size:13px}.fa-data{padding:6px;font-size:10px;gap:5px}.fa-data i{width:14px;height:14px}.fa-bus{padding:0 3px;font-size:9px}.fa-zoom{padding:14px}.fa-zoom-body{grid-template-columns:1.1fr 47px 1fr;gap:8px}.fa-zoom-head small{display:none}.fa-sram,.fa-compute{padding:10px}.fa-local-bus{font-size:9px}.fa-tiles{gap:4px}.fa-tile{width:31px;height:30px}.fa-units{grid-template-columns:repeat(3,1fr);gap:4px}.fa-units i:nth-child(n+7){display:none}.fa-explanation{padding:19px 20px}.fa-terms{gap:12px}.fa-term{padding:18px}.fa-facts{gap:0 22px}}
+@media(max-width:500px){.fa-package-grid{grid-template-columns:1fr}.fa-die{padding:16px}.fa-die-title{flex-direction:row;align-items:center}.fa-block{min-height:45px}.fa-block i{height:9px}.fa-compute-grid{grid-template-columns:repeat(4,1fr)}.fa-block:nth-child(n+5){display:none}.fa-bus{min-height:68px;position:relative;justify-content:center;padding:10px 0 10px 30px}.fa-bus svg{position:absolute;left:calc(50% - 68px);top:10px;width:48px;height:48px;transform:rotate(90deg)}.fa-bus span{margin-left:38px;max-width:140px;text-align:left}.fa-hbm{padding:14px}.fa-hbm-title{font-size:14px}.fa-hbm-sub{margin-bottom:8px}.fa-hbm-data{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fa-data{margin:0;font-size:11px;min-height:37px}.fa-hbm-note{min-height:0;margin-top:9px}.fa-zoom-leader{padding-left:0;height:42px;justify-content:center}.fa-zoom-leader::before{display:none}.fa-zoom-body{grid-template-columns:1fr 41px 1fr;gap:6px}.fa-unit-title{font-size:12px}.fa-unit-sub{font-size:10px}.fa-sram,.fa-compute{padding:10px}.fa-tiles{gap:4px;flex-wrap:wrap;margin:10px 0}.fa-tile{width:27px;height:28px}.fa-sram-note{min-height:0}.fa-local-bus{font-size:9px}.fa-units{gap:3px}.fa-units i{height:24px}.fa-compute p{font-size:10px}.fa-terms,.fa-facts{grid-template-columns:1fr}.fa-terms{gap:12px}.fa-fact{padding:18px 0}.fa-capacity{padding:18px}.fa-figure-head h3{font-size:19px}.fa-mode-options{width:100%}.fa-modes label{flex:1;justify-content:center;padding:9px 7px}.fa-zoom-head{font-size:11px}.fa-caption{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.fa-lesson *{scroll-behavior:auto}}
+</style>
+
+<div class="fa-lesson">
+<section class="lesson-section" aria-labelledby="fa-hardware-title">
+  <h2 id="fa-hardware-title">Start with the hardware</h2>
+  <p>A graphics processing unit, or GPU, contains many compute units that do arithmetic in parallel. The memory that supplies their numbers comes in different sizes and sits in different places. An intermediate is a temporary result, such as attention scores or weights. A tile is a small rectangular piece of a matrix.</p>
+  <figure class="fa-hardware" data-mode="dense" aria-labelledby="fa-figure-title" aria-describedby="fa-figure-caption">
+    <div class="fa-figure-head">
+      <div>
+        <p class="fa-kicker">A view inside the GPU package</p>
+        <h3 id="fa-figure-title">Where the attention data goes</h3>
+        <p>Follow the arrows between memory and compute.</p>
+      </div>
+      <fieldset class="fa-modes" hidden>
+        <legend>Choose an execution method</legend>
+        <div class="fa-mode-options">
+          <label><input type="radio" name="fa-mode" value="dense" checked>Simple dense</label>
+          <label><input type="radio" name="fa-mode" value="flash">FlashAttention</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="fa-package">
+      <div class="fa-package-label">GPU package · simplified, sizes are schematic</div>
+      <div class="fa-package-grid">
+        <div class="fa-die">
+          <div class="fa-die-title">GPU compute die <small>A single silicon chip</small></div>
+          <div class="fa-compute-grid" aria-hidden="true">
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="fa-block"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="fa-die-note">Each block has compute units and small on-chip memory.</div>
+        </div>
+        <div class="fa-bus">
+          <svg viewBox="0 0 80 50" aria-hidden="true">
+            <defs><marker id="fa-arrow-blue" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#3457d5"/></marker><marker id="fa-arrow-amber" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#ab670b"/></marker></defs>
+            <path d="M74 10 H7" stroke="#3457d5" stroke-width="2.5" marker-end="url(#fa-arrow-blue)" fill="none"/>
+            <path class="fa-writeback" d="M7 25 H74" stroke="#ab670b" stroke-width="2.5" marker-end="url(#fa-arrow-amber)" fill="none"/>
+            <path d="M7 40 H74" stroke="#3457d5" stroke-width="2.5" marker-end="url(#fa-arrow-blue)" fill="none"/>
+          </svg>
+          <span data-fa="bus">Read data<br>Write intermediates<br>Write output</span>
+        </div>
+        <div class="fa-hbm">
+          <div class="fa-hbm-title">HBM</div>
+          <div class="fa-hbm-sub">High bandwidth memory · outside the compute die</div>
+          <div class="fa-hbm-data">
+            <div class="fa-data"><i aria-hidden="true"></i><b>Q, K and V</b></div>
+            <div class="fa-data fa-intermediate"><i aria-hidden="true"></i><b>Full scores</b></div>
+            <div class="fa-data fa-intermediate"><i aria-hidden="true"></i><b>Full weights</b></div>
+            <div class="fa-data fa-output"><i aria-hidden="true"></i><b>Output</b></div>
+          </div>
+          <div class="fa-hbm-note" data-fa="hbm-note">Full intermediate matrices live here between operations.</div>
+        </div>
+      </div>
+      <div class="fa-zoom-leader">Zoom into the outlined compute block</div>
+      <div class="fa-zoom">
+        <div class="fa-zoom-head">Inside one compute block <small>On the GPU compute die</small></div>
+        <div class="fa-zoom-body">
+          <div class="fa-sram">
+            <div class="fa-unit-title">SRAM</div>
+            <div class="fa-unit-sub">Static random access memory</div>
+            <div class="fa-tiles" aria-hidden="true"><span class="fa-tile" data-label="Q"></span><span class="fa-tile" data-label="K"></span><span class="fa-tile" data-label="V"></span><span class="fa-tile fa-score" data-label="score"></span></div>
+            <div class="fa-sram-note" data-fa="sram-note">Small working pieces pass through memory close to compute.</div>
+          </div>
+          <div class="fa-local-bus">
+            <svg viewBox="0 0 80 40" aria-hidden="true"><path d="M5 11 H72 M75 29 H8" fill="none" stroke="#14877e" stroke-width="2.5"/><path d="M68 6 L75 11 L68 16 M12 24 L5 29 L12 34" fill="none" stroke="#14877e" stroke-width="2.5"/></svg>
+            Local<br>data movement
+          </div>
+          <div class="fa-compute">
+            <div class="fa-unit-title">Compute units</div>
+            <div class="fa-units" aria-hidden="true"><i>×</i><i>+</i><i>×</i><i>+</i><i>+</i><i>×</i><i>+</i><i>×</i></div>
+            <p>Multiply, add and carry out the attention calculation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="fa-explanation" aria-live="polite" aria-atomic="true">
+      <strong data-fa="heading">Simple dense attention stores the intermediate matrices in HBM.</strong>
+      <p data-fa="explanation">The GPU reads Q and K, computes scores, and writes the full score matrix to HBM. Later operations read those scores, write the full attention weights, then read the weights and V to produce the output. This diagram shows the extra trips made by those large intermediates.</p>
+    </figcaption>
+    <p class="fa-static-note">FlashAttention keeps small tiles of scores and weights on chip while it builds the output. Q, K, V and the output still use HBM. The toggle lets you compare their locations when JavaScript is available.</p>
+  </figure>
+  <p class="fa-caption" id="fa-figure-caption">The drawing shows the memory hierarchy, with many hardware details omitted. SRAM is on the compute die. HBM is separate memory in the GPU package. The original <a href="https://arxiv.org/abs/2205.14135">FlashAttention paper by Dao et al.</a> introduces this hierarchy in Figure 1 and section 2.1.</p>
+  <p>SRAM sits close to the compute units and can supply data at higher bandwidth than HBM. Its capacity is much smaller. HBM holds the larger arrays that the GPU needs for its work.</p>
+</section>
+
+<section class="lesson-section" aria-labelledby="fa-size-title">
+  <h2 id="fa-size-title">Capacity and bandwidth measure different things</h2>
+  <div class="fa-terms">
+    <div class="fa-term">
+      <h3>Capacity measures how much fits</h3>
+      <p>The A100 GPU example in the paper has 40 or 80 GB of HBM for the whole GPU.</p>
+      <p class="fa-example"><a href="https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html#unified-shared-memory-l1-texture-cache">NVIDIA lists 192 KB for cache and shared memory combined</a> in each streaming multiprocessor, a compute block like those in the drawing. A cache keeps data for reuse. Shared memory provides a local workspace for the computation.</p>
+    </div>
+    <div class="fa-term">
+      <h3>Bandwidth measures the transfer rate</h3>
+      <p>A hypothetical bandwidth of 100 GiB per second transfers 1 GiB in 0.01 seconds at that sustained rate.</p>
+      <p class="fa-example">Writing a 1 GiB intermediate and reading it again transfers 2 GiB in total. The transfers consume time even when the data fits in memory.</p>
+    </div>
+  </div>
+  <p>Attention can spend time moving numbers between HBM and the compute die. Writing a large matrix and reading it again consumes bandwidth, even when it fits in memory.</p>
+  <div class="fa-capacity">
+    <p>Recall the <a href="{{ '/llm-foundations/attention-cost/' | relative_url }}">128K example in lesson 2</a>. With 128K meaning 131,072 tokens, one full score matrix stored in 32-bit floating point needs</p>
+    <div class="fa-equation">131,072 × 131,072 × 4 bytes = 64 GiB</div>
+    <p>That is one matrix for one attention head in one sequence. On-chip SRAM is far too small to hold it. FlashAttention works with small tiles that fit on chip, so it can avoid storing the full score and weight matrices in HBM.</p>
+  </div>
+  <p class="lesson-note">For scale, a hypothetical 64 × 64 tile of FP32 scores takes 64 × 64 × 4 bytes = 16 KiB. Actual tile sizes vary, and other working data also needs space on chip. The full matrices describe the calculation. The hardware can carry it out a piece at a time.</p>
+</section>
+
+<section class="lesson-section" aria-labelledby="fa-changes-title">
+  <h2 id="fa-changes-title">What FlashAttention changes</h2>
+  <p>FlashAttention organises dense attention around the memory hierarchy. It reuses small pieces on chip and reduces transfers to HBM. The algorithm that makes this possible comes later. For now, keep track of what stays the same and what moves.</p>
+  <div class="fa-facts">
+    <div class="fa-fact">
+      <h3>The allowed pairs still count</h3>
+      <p>FlashAttention evaluates every query and key pair allowed by the attention mask. With a causal mask, each token still attends to itself and earlier positions.</p>
+    </div>
+    <div class="fa-fact">
+      <h3>The attention remains exact</h3>
+      <p>It computes the same dense attention operation, subject to floating point rounding. Every allowed pair remains part of the calculation.</p>
+    </div>
+    <div class="fa-fact">
+      <h3>Pairwise compute is still quadratic</h3>
+      <p>For a fixed head size, doubling the sequence length gives roughly four times as many allowed pairs. Avoiding full intermediate storage does not remove that pairwise arithmetic.</p>
+    </div>
+    <div class="fa-fact">
+      <h3>HBM still supplies the data</h3>
+      <p>Q, K and V come from HBM, and the output goes back to HBM. Data can make multiple trips. FlashAttention avoids materialising the full quadratic score and weight matrices there.</p>
+    </div>
+  </div>
+  <p class="lesson-note">An attention pattern specifies which token pairs may interact. An execution method specifies how the hardware performs the calculation. A sparse pattern removes pairs. FlashAttention changes execution and can preserve the dense pattern.</p>
+</section>
+
+<section class="lesson-section" aria-labelledby="fa-check-title">
+  <h2 id="fa-check-title">Check your understanding</h2>
+  <p>Try each question before opening its worked answer.</p>
+  <div class="lesson-checks">
+    <details>
+      <summary>At 128K tokens, where does the 64 GiB score matrix go with FlashAttention?</summary>
+      <p>FlashAttention never needs to store that full intermediate matrix at once. It computes small tiles on chip as part of producing the output. The 64 GiB figure describes the storage a materialised FP32 score matrix would require. Q, K, V and the output still occupy memory.</p>
+    </details>
+    <details>
+      <summary>A 1 GiB intermediate is written to HBM, then read once. How much data moves?</summary>
+      <p>The write transfers 1 GiB and the read transfers another 1 GiB. Together they move 2 GiB. At a hypothetical sustained bandwidth of 100 GiB per second, those transfers alone take 0.02 seconds. This excludes arithmetic and every other transfer.</p>
+    </details>
+    <details>
+      <summary>If the sequence doubles, does FlashAttention halve the number of token pairs?</summary>
+      <p>For the same dense attention pattern, the number of allowed pairs grows by roughly four times. FlashAttention still evaluates those pairs. Its memory benefit comes from avoiding full score and weight matrices in HBM and reusing small pieces on chip.</p>
+    </details>
+  </div>
+</section>
+</div>
+<script>
+(() => {
+  'use strict';
+  const root = document.querySelector('.fa-hardware');
+  if (!root) return;
+  const modes = root.querySelector('.fa-modes');
+  const copy = {
+    dense: {
+      bus: 'Read data<br>Write intermediates<br>Write output',
+      'hbm-note': 'Full intermediate matrices live here between operations.',
+      'sram-note': 'Small working pieces pass through memory close to compute.',
+      heading: 'Simple dense attention stores the intermediate matrices in HBM.',
+      explanation: 'The GPU reads Q and K, computes scores, and writes the full score matrix to HBM. Later operations read those scores, write the full attention weights, then read the weights and V to produce the output. This diagram shows the extra trips made by those large intermediates.'
+    },
+    flash: {
+      bus: 'Read Q, K, V<br>Write output',
+      'hbm-note': 'Inputs and output still live here. Full score and weight matrices do not.',
+      'sram-note': 'The highlighted tile holds scores. Small score and weight tiles stay on chip while they contribute to the output.',
+      heading: 'FlashAttention keeps intermediate tiles on chip.',
+      explanation: 'The GPU reads pieces of Q, K and V from HBM. Small tiles of scores and weights stay close to compute while the output is built. The output goes back to HBM. Every allowed pair still contributes, and inputs may be read more than once.'
+    }
+  };
+  modes.hidden = false;
+  root.querySelector('.fa-static-note').hidden = true;
+  function render(mode) {
+    root.dataset.mode = mode;
+    Object.entries(copy[mode]).forEach(([key, value]) => {
+      const target = root.querySelector('[data-fa="' + key + '"]');
+      if (key === 'bus') target.innerHTML = value;
+      else target.textContent = value;
+    });
+  }
+  modes.addEventListener('change', event => {
+    if (event.target.matches('input[name="fa-mode"]')) render(event.target.value);
+  });
+  render(modes.querySelector('input:checked').value);
+})();
+</script>

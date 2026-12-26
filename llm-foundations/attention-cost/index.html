@@ -1,0 +1,362 @@
+---
+layout: llm-lesson
+lesson: 2
+title: Why attention gets expensive
+description: Every token adds a row and a column to the attention matrix, so longer sequences make the square grow quickly.
+permalink: /llm-foundations/attention-cost/
+---
+<style>
+.cost-lesson{--cost-new:#17796f;--cost-new-soft:#e2f5ef;--cost-muted:#52627d}
+.cost-lesson .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cost-lesson p{max-width:800px}
+.cost-lesson button,.cost-lesson select,.cost-lesson input{font:inherit}
+.cost-lesson button,.cost-lesson select{color:var(--ink)}
+.cost-lesson button{cursor:pointer}
+.cost-lesson :is(button,select,input,summary,a,[tabindex]):focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+.cost-lesson .cost-small{font-size:13px;color:var(--cost-muted)}
+.cost-lab{border:1px solid var(--line);border-radius:20px;background:var(--white);overflow:hidden;margin:0 0 34px}
+.cost-lab-head{padding:24px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cost-lab-head h2{font-family:"Trebuchet MS","Avenir Next",sans-serif;font-size:23px;letter-spacing:-.035em;line-height:1.25;margin:0 0 5px}
+.cost-lab-head p{margin:0;font-size:13px;color:var(--cost-muted)}
+.cost-switch{display:flex;gap:5px;background:var(--paper);border:1px solid var(--line);padding:4px;border-radius:10px}
+.cost-switch button{border:1px solid transparent;background:transparent;padding:8px 13px;border-radius:7px;font-size:13px;white-space:nowrap}
+.cost-switch button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue);font-weight:700}
+.cost-pair-stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(205px,.8fr);gap:30px;align-items:center;padding:28px}
+.cost-matrix-area{min-width:0;max-width:475px;width:100%;margin:auto}
+.cost-axis{font-size:11px;color:var(--cost-muted);text-align:center;margin:0 0 12px!important;max-width:none!important}
+.cost-grid{width:calc(50% + 25.5px);margin:0 auto;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:11px}
+.cost-grid.cost-eight{width:100%}
+.cost-grid th{font-weight:600;color:var(--cost-muted);height:28px;text-align:center;padding:0;overflow-wrap:anywhere}
+.cost-grid th:first-child{width:43px;text-align:right;padding-right:5px}
+.cost-grid td{position:relative;background:var(--blue);border-radius:4px;padding:0;aspect-ratio:1;line-height:0}
+.cost-grid td::before{content:"";display:block;padding-top:100%}
+.cost-grid td.cost-added{background:var(--cost-new)}
+.cost-grid td.cost-masked{background:repeating-linear-gradient(135deg,#eef1f6,#eef1f6 5px,#dce4ef 5px,#dce4ef 6px)}
+.cost-grid .cost-cell-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-size:17px;line-height:1}
+.cost-grid.cost-eight .cost-cell-mark{font-size:13px}
+.cost-grid td.cost-masked .cost-cell-mark{color:#66758b}
+.cost-equation{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:clamp(30px,4vw,45px);line-height:1.4;letter-spacing:-.04em;margin-bottom:14px}
+.cost-equation strong{color:var(--blue);font-weight:400}
+.cost-pair-copy p{font-size:14px;line-height:1.7;margin:10px 0}
+.cost-growth{border-left:3px solid var(--cost-new);padding-left:14px}
+.cost-growth b{color:var(--cost-new)}
+.cost-legend{display:flex;gap:16px;flex-wrap:wrap;margin:17px 0;font-size:11px;color:var(--cost-muted)}
+.cost-legend span{display:flex;align-items:center;gap:6px}
+.cost-legend i{width:12px;height:12px;border-radius:3px;background:var(--blue)}
+.cost-legend .cost-new-key{background:var(--cost-new)}
+.cost-mask-control{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:22px;cursor:pointer}
+.cost-mask-control input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.cost-lab-foot{border-top:1px solid var(--line);background:#fbfcff;padding:16px 28px;font-size:13px;margin:0;max-width:none!important}
+.cost-lesson .cost-math{font-family:"Cambria Math",Cambria,Georgia,serif;white-space:nowrap;font-size:1.12em}
+.cost-reasoning{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:24px 0}
+.cost-reasoning>div{border-top:3px solid var(--blue);padding-top:15px}
+.cost-reasoning>div+div{border-color:var(--cost-new)}
+.cost-reasoning h3{font-size:17px;margin:0 0 10px}
+.cost-reasoning p{font-size:14px;margin:8px 0}
+.cost-formula{background:var(--blue-soft);border-radius:10px;padding:16px 20px;margin:20px 0;font-size:20px;line-height:1.7;font-family:"Cambria Math",Cambria,Georgia,serif;overflow-wrap:anywhere}
+.cost-calculator{border:1px solid var(--line);border-radius:18px;background:white;overflow:hidden;margin-top:25px}
+.cost-controls{padding:23px 26px;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:25px;flex-wrap:wrap}
+.cost-control{display:grid;gap:7px;font-size:12px;font-weight:650}
+.cost-control select{border:1px solid #9cabbd;border-radius:8px;background:white;padding:9px 35px 9px 12px;min-height:44px;min-width:180px}
+.cost-precision{border:0;padding:0;margin:0}
+.cost-precision legend{font-size:12px;font-weight:650;margin-bottom:7px;padding:0}
+.cost-precision label{display:inline-flex;align-items:center;gap:7px;font-size:13px;margin-right:15px;min-height:44px;cursor:pointer}
+.cost-precision input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.cost-results{padding:27px 26px;display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.cost-result-label{color:var(--cost-muted);font-size:12px;margin:0 0 7px!important}
+.cost-big-storage{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:clamp(36px,5vw,55px);line-height:1.1;color:var(--blue)}
+.cost-exact-number{font-size:clamp(19px,3vw,28px);font-weight:650;letter-spacing:-.035em;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cost-number-detail{font-size:12px;color:var(--cost-muted);margin:9px 0 0!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cost-bytes-line{grid-column:1/-1;border-top:1px solid var(--line);padding-top:17px;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cost-bytes-line p{margin:0}
+.cost-unit-note{padding:0 26px 20px;font-size:12px;color:var(--cost-muted);margin:0!important}
+.cost-table-scroll{overflow-x:auto;max-width:100%;border-top:1px solid var(--line)}
+.cost-table{width:100%;min-width:650px;border-collapse:collapse;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.cost-table caption{text-align:left;padding:18px 26px 12px;font-size:12px;color:var(--cost-muted)}
+.cost-table th{font-weight:650;font-size:11px;color:var(--cost-muted);padding:12px 20px;background:#f8faff;white-space:nowrap}
+.cost-table th:first-child{text-align:left;padding-left:26px}
+.cost-table td{padding:14px 20px;border-top:1px solid var(--line);white-space:nowrap}
+.cost-table td:first-child{text-align:left;padding-left:26px}
+.cost-table td:last-child,.cost-table th:last-child{padding-right:26px}
+.cost-table tr.cost-selected td{background:var(--blue-soft)}
+.cost-table button{font-weight:700;background:transparent;border:0;border-bottom:1px solid currentColor;color:var(--blue);padding:2px 0;font-size:14px}
+.cost-table .cost-token-count{display:block;font-size:10px;color:var(--cost-muted);margin-top:3px}
+.cost-table-note{padding:15px 26px;background:#fbfcff;border-top:1px solid var(--line);margin:0!important;font-size:12px;color:var(--cost-muted);max-width:none!important}
+.cost-scope{font-size:14px;border-left:3px solid var(--amber);padding:8px 0 8px 18px;margin-top:24px}
+.cost-reference{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:white;padding:0 20px}
+.cost-reference summary{cursor:pointer;font-size:14px;font-weight:650;padding:18px 0}
+.cost-reference figure{margin:0 0 20px}
+.cost-reference img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.cost-reference figcaption{font-size:12px;color:var(--cost-muted);margin-top:12px}
+.cost-reference p{font-size:13px}
+.cost-reference a{overflow-wrap:anywhere}
+.cost-lesson .lesson-checks details p{font-size:14px}
+.cost-lesson noscript p{padding:14px 20px;background:var(--amber-soft)}
+@media(max-width:700px){.cost-pair-stage{grid-template-columns:1fr;gap:18px;padding:20px}.cost-pair-copy{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.cost-pair-copy .cost-growth{grid-column:1/-1}.cost-pair-copy .cost-mask-control{grid-column:1/-1;margin-top:8px}.cost-legend{grid-column:1/-1;margin:8px 0}.cost-lab-head{padding:20px}.cost-lab-head h2{font-size:21px}.cost-lab-foot{padding:16px 20px}.cost-matrix-area{max-width:350px}.cost-reasoning{grid-template-columns:1fr;gap:20px}.cost-results{padding:22px 20px;gap:22px 14px}.cost-controls{padding:20px;gap:16px}.cost-unit-note{padding:0 20px 18px}.cost-big-storage{font-size:38px}.cost-exact-number{font-size:21px}.cost-table-note{padding:15px 20px}}
+@media(max-width:390px){.cost-pair-copy{display:block}.cost-grid{width:calc(50% + 20px);border-spacing:3px}.cost-grid.cost-eight{width:100%}.cost-grid th{font-size:9px}.cost-grid th:first-child{width:34px}.cost-lab-head{padding:17px}.cost-switch button{padding:7px 11px}.cost-results{grid-template-columns:1fr}.cost-bytes-line{grid-column:auto}.cost-pair-stage{padding:17px}}
+</style>
+
+<div class="cost-lesson">
+  <section class="cost-lab" aria-labelledby="cost-grid-title">
+    <div class="cost-lab-head">
+      <div>
+        <h2 id="cost-grid-title">Every token meets every token</h2>
+        <p>One square is one query and key pair.</p>
+      </div>
+      <div class="cost-switch" role="group" aria-label="Number of tokens in the example">
+        <button type="button" data-cost-tokens="4" aria-pressed="true">4 tokens</button>
+        <button type="button" data-cost-tokens="8" aria-pressed="false">Double to 8</button>
+      </div>
+    </div>
+    <div class="cost-pair-stage">
+      <div class="cost-matrix-area">
+        <p class="cost-axis">Keys across the top · queries down the side</p>
+        <table class="cost-grid" id="cost-pair-grid" aria-label="Four query tokens paired with four key tokens">
+          <thead><tr><th scope="col"><span class="sr-only">Query token</span></th><th scope="col">The</th><th scope="col">cat</th><th scope="col">ate</th><th scope="col">fish</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The</th><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td></tr>
+            <tr><th scope="row">cat</th><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td></tr>
+            <tr><th scope="row">ate</th><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td></tr>
+            <tr><th scope="row">fish</th><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td><td><span class="cost-cell-mark">·</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cost-pair-copy" aria-live="polite" aria-atomic="true">
+        <div>
+          <div class="cost-equation" id="cost-pair-equation">4 × 4 = <strong>16</strong></div>
+          <p id="cost-pair-caption">Each of the 4 query tokens gets a row with 4 key tokens. That makes 16 pairs.</p>
+        </div>
+        <p class="cost-growth" id="cost-growth">Double the tokens to add rows <em>and</em> columns. The square will have <b>4 times as many positions.</b></p>
+        <div class="cost-legend" aria-label="Grid colors"><span><i></i>Original 16 squares</span><span><i class="cost-new-key"></i>Added squares</span></div>
+        <label class="cost-mask-control"><input type="checkbox" id="cost-causal"> Show causal mask</label>
+      </div>
+    </div>
+    <p class="cost-lab-foot" id="cost-grid-note">The sentence supplies the labels. The colored squares count pairs, with no particular attention scores assigned.</p>
+  </section>
+
+  <section class="lesson-section" aria-labelledby="cost-square-title">
+    <h2 id="cost-square-title">Why the square appears</h2>
+    <p>In full-sequence dense attention, each query compares with every key. With <span class="cost-math">n</span> tokens, there are <span class="cost-math">n</span> queries and <span class="cost-math">n</span> keys. Each query needs <span class="cost-math">n</span> scores, so the matrix has <span class="cost-math">n × n = n²</span> entries.</p>
+    <div class="cost-formula" aria-label="Doubling n gives four times n squared">2n × 2n = 4n²</div>
+    <p>The extra rows compare new queries with every key. The extra columns let existing queries compare with the new keys. Doubling both dimensions makes four equal blocks.</p>
+    <div class="lesson-note">
+      <p>A causal mask allows a token to attend to itself and earlier tokens. It leaves <span class="cost-math">n × (n + 1) / 2</span> usable pairs in the lower triangle. A full square allocation still has <span class="cost-math">n²</span> positions. An implementation can skip masked pairs or store data differently.</p>
+    </div>
+  </section>
+
+  <section class="lesson-section" aria-labelledby="cost-storage-title">
+    <h2 id="cost-storage-title">How much memory does one square need?</h2>
+    <p>Multiply the number of entries by the bytes used for each entry. FP32 means 32-bit floating point. With eight bits in a byte, each number uses 4 bytes. FP16 and BF16 use 16 bits, or 2 bytes each. The calculator counts one full attention matrix for one head and one sequence in one layer.</p>
+    <div class="cost-calculator">
+      <div class="cost-controls">
+        <label class="cost-control" for="cost-length">Sequence length
+          <select id="cost-length">
+            <option value="2048">2K · 2,048 tokens</option>
+            <option value="8192">8K · 8,192 tokens</option>
+            <option value="32768">32K · 32,768 tokens</option>
+            <option value="131072" selected>128K · 131,072 tokens</option>
+            <option value="1048576">1M · 1,048,576 tokens</option>
+          </select>
+        </label>
+        <fieldset class="cost-precision">
+          <legend>Stored precision</legend>
+          <label><input type="radio" name="cost-precision" value="4" checked> FP32 · 4 bytes</label>
+          <label><input type="radio" name="cost-precision" value="2"> FP16 / BF16 · 2 bytes</label>
+        </fieldset>
+      </div>
+      <div class="cost-results" id="cost-results" aria-live="polite" aria-atomic="true">
+        <div>
+          <p class="cost-result-label">Entries in the matrix</p>
+          <div class="cost-exact-number" id="cost-entries">17,179,869,184</div>
+          <p class="cost-number-detail" id="cost-square">131,072 × 131,072</p>
+        </div>
+        <div>
+          <p class="cost-result-label">Storage for this matrix</p>
+          <div class="cost-big-storage" id="cost-storage">64 GiB</div>
+          <p class="cost-number-detail" id="cost-decimal">About 68.7 GB in decimal units</p>
+        </div>
+        <div class="cost-bytes-line"><p id="cost-byte-equation">17,179,869,184 entries × 4 bytes = 68,719,476,736 bytes</p></div>
+      </div>
+      <p class="cost-unit-note">Here K = 1,024 and M = 1,048,576 tokens. One GiB is 1,073,741,824 bytes. One decimal GB is 1,000,000,000 bytes.</p>
+      <div class="cost-table-scroll" role="region" aria-label="Attention matrix sizes for five sequence lengths" tabindex="0">
+        <table class="cost-table">
+          <caption>Choose a length to inspect its exact byte count above. Both storage columns count a full square.</caption>
+          <thead><tr><th scope="col">Sequence</th><th scope="col">Entries</th><th scope="col">FP32 storage</th><th scope="col">FP16 / BF16 storage</th></tr></thead>
+          <tbody>
+            <tr data-cost-row="2048"><td><button type="button" data-cost-length="2048" aria-pressed="false">2K</button><span class="cost-token-count">2,048 tokens</span></td><td>4,194,304</td><td>16 MiB</td><td>8 MiB</td></tr>
+            <tr data-cost-row="8192"><td><button type="button" data-cost-length="8192" aria-pressed="false">8K</button><span class="cost-token-count">8,192 tokens</span></td><td>67,108,864</td><td>256 MiB</td><td>128 MiB</td></tr>
+            <tr data-cost-row="32768"><td><button type="button" data-cost-length="32768" aria-pressed="false">32K</button><span class="cost-token-count">32,768 tokens</span></td><td>1,073,741,824</td><td>4 GiB</td><td>2 GiB</td></tr>
+            <tr class="cost-selected" data-cost-row="131072"><td><button type="button" data-cost-length="131072" aria-pressed="true">128K</button><span class="cost-token-count">131,072 tokens</span></td><td>17,179,869,184</td><td>64 GiB</td><td>32 GiB</td></tr>
+            <tr data-cost-row="1048576"><td><button type="button" data-cost-length="1048576" aria-pressed="false">1M</button><span class="cost-token-count">1,048,576 tokens</span></td><td>1,099,511,627,776</td><td>4 TiB</td><td>2 TiB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cost-table-note">One MiB is 1,048,576 bytes. One TiB is 1,099,511,627,776 bytes. On a small screen, scroll the table sideways.</p>
+    </div>
+    <noscript><p>The table and the 128K FP32 example work without JavaScript. Enable JavaScript to change the grid and calculator.</p></noscript>
+    <div class="cost-scope"><p>These sizes describe a materialized matrix, meaning all its entries exist in memory at once. A model also needs memory for weights, token representations and other working data. Head count and batch size multiply the matrix storage when those matrices coexist. Training may retain more data across layers.</p></div>
+    <p>The screenshot uses a model width of <span class="cost-math">d = 4096</span>. That width describes each token representation. The score matrix still has one row and one column per token, so its shape at 128K is <span class="cost-math">131,072 × 131,072</span>.</p>
+  </section>
+
+  <section class="lesson-section" aria-labelledby="cost-big-o-title">
+    <h2 id="cost-big-o-title">What Big O counts</h2>
+    <p>Big O describes how a quantity grows as the input grows. It leaves out constant factors and smaller terms. If doubling <span class="cost-math">n</span> multiplies the leading term by four, that is quadratic growth in <span class="cost-math">n</span>.</p>
+    <div class="cost-reasoning">
+      <div>
+        <h3>Work for the scores</h3>
+        <p>Each of the <span class="cost-math">n²</span> pairs needs a dot product between a query and a key. Let <span class="cost-math">d<sub>k</sub></span> be the number of components in each query and key vector. The dot product multiplies matching components and adds the products.</p>
+        <p>Work per pair grows with <span class="cost-math">d<sub>k</sub></span>, so forming <span class="cost-math">QK<sup>T</sup></span> takes <span class="cost-math">O(n²d<sub>k</sub>)</span> work per head. Across heads whose query and key widths sum to model width <span class="cost-math">d</span>, this becomes <span class="cost-math">O(n²d)</span>.</p>
+      </div>
+      <div>
+        <h3>Memory for the square</h3>
+        <p>Each pair occupies one entry. A full stored matrix therefore needs <span class="cost-math">O(n²)</span> memory per head per sequence in a layer, for a fixed stored precision.</p>
+        <p>Halving the bytes per entry halves this allocation. The square still grows by four when the sequence length doubles.</p>
+      </div>
+    </div>
+    <p>The <span class="cost-math">n²</span> entries count query and key pairs. To count floating-point operations, or FLOPs, include the arithmetic inside each dot product. Softmax also processes the scores. Multiplying the attention weights by the value vectors adds work that grows with their width.</p>
+    <p>For 4 tokens and <span class="cost-math">d<sub>k</sub> = 2</span>, forming the scores needs 16 dot products. Each takes two multiplications and one addition, giving 32 multiplications and 16 additions before scaling or softmax.</p>
+    <p class="lesson-note">This lesson considers dense attention over a full sequence, such as a training or prompt-processing pass. Generating one new token with cached keys and values has a different shape. GPU runtime also depends on the implementation and hardware, so these growth rates alone give an incomplete picture of execution time.</p>
+  </section>
+
+  <section class="lesson-section" aria-labelledby="cost-check-title">
+    <h2 id="cost-check-title">Check the scale</h2>
+    <div class="lesson-checks">
+      <details>
+        <summary>A 32K FP32 square needs 4 GiB. What does a 64K square need?</summary>
+        <p>The sequence doubles, so the number of entries grows by four. The 64K square needs <strong>16 GiB</strong> in FP32. At 2 bytes per entry, it needs 8 GiB.</p>
+      </details>
+      <details>
+        <summary>An 8-token causal example allows 36 pairs. Why can its square still contain 64 positions?</summary>
+        <p>The lower triangle contains <span class="cost-math">8 × 9 / 2 = 36</span> usable pairs. The full allocation has <span class="cost-math">8 × 8 = 64</span> positions. Masking future tokens changes which pairs are usable. Whether their storage or computation can be skipped depends on the implementation.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lesson-section" aria-labelledby="cost-reference-title">
+    <h2 id="cost-reference-title">Read the reference with the units in view</h2>
+    <p>Table 1.4 rounds the pair counts. This lesson uses binary K and M for token counts and shows exact entries. Its 128K example gives 17,179,869,184 entries and 68,719,476,736 bytes in FP32, about 68.7 decimal GB or exactly 64 GiB.</p>
+    <p>The table in the screenshot labels storage as MB, GB and TB. Under this lesson's binary token convention, its storage values correspond to MiB, GiB and TiB. Its column called "Attention Ops" gives an approximate pair count. Counting FLOPs also requires the vector widths.</p>
+    <details class="cost-reference">
+      <summary>View the original page and table</summary>
+      <figure>
+        <a href="{{ '/llm-foundations/attention-cost/attention-cost-reference.png' | relative_url }}" aria-label="Open the original reference screenshot at full size"><img src="{{ '/llm-foundations/attention-cost/attention-cost-reference.png' | relative_url }}" width="2302" height="1632" loading="lazy" alt="Textbook screenshot showing quadratic attention cost, a 128K FP32 example, a sequence-length table and the opening of a FlashAttention discussion."></a>
+        <figcaption>H. Roitman, <cite>The Hitchhiker's Guide to Agentic AI: From Foundations to Systems</cite>, p. 66. Select the image to open it at full size.</figcaption>
+      </figure>
+    </details>
+    <p>A full stored square causes the memory growth calculated here. Exact attention can also compute its result without storing the whole square at once. The next lesson explains how FlashAttention makes that possible.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.querySelector('.cost-lesson');
+  var grid = root.querySelector('#cost-pair-grid');
+  var causal = root.querySelector('#cost-causal');
+  var words = ['The', 'cat', 'ate', 'fish', 'and', 'then', 'went', 'home'];
+  var tokenCount = 4;
+  var number = new Intl.NumberFormat('en-US');
+  var decimal = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+  var tokenButtons = root.querySelectorAll('[data-cost-tokens]');
+  var lengthControl = root.querySelector('#cost-length');
+
+  function updateGrid() {
+    var masked = causal.checked;
+    var head = document.createElement('thead');
+    var header = document.createElement('tr');
+    var corner = document.createElement('th');
+    corner.scope = 'col';
+    corner.innerHTML = '<span class="sr-only">Query token</span>';
+    header.appendChild(corner);
+    for (var col = 0; col < tokenCount; col++) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = words[col];
+      header.appendChild(th);
+    }
+    head.appendChild(header);
+    var body = document.createElement('tbody');
+    for (var row = 0; row < tokenCount; row++) {
+      var tr = document.createElement('tr');
+      var label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = words[row];
+      tr.appendChild(label);
+      for (var column = 0; column < tokenCount; column++) {
+        var cell = document.createElement('td');
+        var isMasked = masked && column > row;
+        if (row >= 4 || column >= 4) cell.classList.add('cost-added');
+        if (isMasked) cell.classList.add('cost-masked');
+        cell.title = 'Query ' + words[row] + ', key ' + words[column] + (isMasked ? ', masked future token' : ', usable pair');
+        cell.innerHTML = '<span class="cost-cell-mark" aria-hidden="true">' + (isMasked ? '×' : '·') + '</span>';
+        cell.setAttribute('aria-label', isMasked ? 'Masked future token' : 'Usable pair');
+        tr.appendChild(cell);
+      }
+      body.appendChild(tr);
+    }
+    grid.replaceChildren(head, body);
+    grid.classList.toggle('cost-eight', tokenCount === 8);
+    grid.setAttribute('aria-label', tokenCount + ' query tokens paired with ' + tokenCount + ' key tokens' + (masked ? ' with a causal mask' : ''));
+    var square = tokenCount * tokenCount;
+    root.querySelector('#cost-pair-equation').innerHTML = tokenCount + ' × ' + tokenCount + ' = <strong>' + square + '</strong>';
+    root.querySelector('#cost-pair-caption').textContent = masked
+      ? (tokenCount * (tokenCount + 1) / 2) + ' usable pairs remain in the lower triangle. The full square has ' + square + ' positions.'
+      : 'Each of the ' + tokenCount + ' query tokens gets a row with ' + tokenCount + ' key tokens. That makes ' + square + ' pairs.';
+    root.querySelector('#cost-growth').innerHTML = tokenCount === 8
+      ? 'The original blue block has 16 squares. Three new blocks add 48. <b>64 is 4 times 16.</b>'
+      : 'Double the tokens to add rows <em>and</em> columns. The square will have <b>4 times as many positions.</b>';
+    root.querySelector('#cost-grid-note').textContent = masked
+      ? 'Striped squares pair a query with a future key. At 4 tokens, 10 pairs are usable. At 8 tokens, 36 are usable. The full square grows from 16 to 64 positions.'
+      : 'The sentence supplies the labels. The colored squares count pairs, with no particular attention scores assigned.';
+    tokenButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', Number(button.dataset.costTokens) === tokenCount ? 'true' : 'false');
+    });
+  }
+
+  function binaryStorage(bytes) {
+    if (bytes >= 1099511627776) return number.format(bytes / 1099511627776) + ' TiB';
+    if (bytes >= 1073741824) return number.format(bytes / 1073741824) + ' GiB';
+    return number.format(bytes / 1048576) + ' MiB';
+  }
+
+  function updateCalculator() {
+    var n = Number(lengthControl.value);
+    var bytesPerEntry = Number(root.querySelector('input[name="cost-precision"]:checked').value);
+    var entries = n * n;
+    var bytes = entries * bytesPerEntry;
+    var decimalUnit = bytes >= 1000000000000 ? 'TB' : bytes >= 1000000000 ? 'GB' : 'MB';
+    var decimalDivisor = decimalUnit === 'TB' ? 1000000000000 : decimalUnit === 'GB' ? 1000000000 : 1000000;
+    root.querySelector('#cost-entries').textContent = number.format(entries);
+    root.querySelector('#cost-square').textContent = number.format(n) + ' × ' + number.format(n);
+    root.querySelector('#cost-storage').textContent = binaryStorage(bytes);
+    root.querySelector('#cost-decimal').textContent = 'About ' + decimal.format(bytes / decimalDivisor) + ' ' + decimalUnit + ' in decimal units';
+    root.querySelector('#cost-byte-equation').textContent = number.format(entries) + ' entries × ' + bytesPerEntry + ' bytes = ' + number.format(bytes) + ' bytes';
+    root.querySelectorAll('[data-cost-row]').forEach(function (row) {
+      row.classList.toggle('cost-selected', Number(row.dataset.costRow) === n);
+    });
+    root.querySelectorAll('[data-cost-length]').forEach(function (button) {
+      button.setAttribute('aria-pressed', Number(button.dataset.costLength) === n ? 'true' : 'false');
+    });
+  }
+
+  tokenButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      tokenCount = Number(button.dataset.costTokens);
+      updateGrid();
+    });
+  });
+  causal.addEventListener('change', updateGrid);
+  lengthControl.addEventListener('change', updateCalculator);
+  root.querySelectorAll('input[name="cost-precision"]').forEach(function (radio) {
+    radio.addEventListener('change', updateCalculator);
+  });
+  root.querySelectorAll('[data-cost-length]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      lengthControl.value = button.dataset.costLength;
+      updateCalculator();
+    });
+  });
+  updateGrid();
+  updateCalculator();
+}());
+</script>

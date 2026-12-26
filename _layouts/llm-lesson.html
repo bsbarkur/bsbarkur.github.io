@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>{{ page.title | escape }} | LLM foundations | Bharat</title>
+  <meta name="description" content="{{ page.description | strip_html | escape }}">
+  <meta name="author" content="{{ page.author | default: 'Bharat' | escape }}">
+  <link rel="canonical" href="https://bsbarkur.github.io{{ page.url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | strip_html | escape }}">
+  <meta property="og:url" content="https://bsbarkur.github.io{{ page.url }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="{{ '/llm-foundations/course.css' | relative_url }}">
+</head>
+<body class="lesson-page">
+  <a class="lesson-skip-link" href="#main">Skip to lesson</a>
+  <div class="wrap">
+    <header class="lesson-masthead">
+      <a class="lesson-brand" href="{{ '/' | relative_url }}" aria-label="Bharat, home">
+        <svg class="lesson-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7L16 2L28 7V23L16 30L4 23Z" fill="none" stroke="#3457d5" stroke-width="2"/><path d="M4 7L16 15L28 7M16 15V30M4 23L16 15L28 23" fill="none" stroke="#3457d5" stroke-width="1.6"/><circle cx="16" cy="15" r="3" fill="#e4a338"/></svg>
+        BHARAT
+      </a>
+      <a class="lesson-home" href="{{ '/' | relative_url }}">Home</a>
+    </header>
+    <nav class="lesson-course-nav" aria-label="LLM foundations lessons">
+      <ol>
+        <li><a href="{{ '/llm-foundations/' | relative_url }}"{% if page.lesson == 1 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">1</span>Self-attention</a></li>
+        <li><a href="{{ '/llm-foundations/attention-cost/' | relative_url }}"{% if page.lesson == 2 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">2</span>Attention cost</a></li>
+        <li><a href="{{ '/llm-foundations/flash-attention/' | relative_url }}"{% if page.lesson == 3 %} aria-current="page"{% endif %}><span class="lesson-nav-number" aria-hidden="true">3</span>FlashAttention</a></li>
+      </ol>
+    </nav>
+  </div>
+  <main class="wrap" id="main">
+    <header class="lesson-header">
+      <p class="lesson-eyebrow">LLM foundations · Lesson {{ page.lesson }} of 3</p>
+      <h1 id="page-title">{{ page.title | escape }}</h1>
+      <p class="lesson-intro">{{ page.description | escape }}</p>
+    </header>
+{{ content }}
+    <nav class="lesson-pagination" aria-label="Continue the course">
+      {% if page.lesson == 2 %}
+      <a class="lesson-page-link" rel="prev" href="{{ '/llm-foundations/' | relative_url }}"><span>Previous lesson</span><strong>← Self-attention</strong></a>
+      <a class="lesson-page-link lesson-page-link-next" rel="next" href="{{ '/llm-foundations/flash-attention/' | relative_url }}"><span>Next lesson · 3 of 3</span><strong>FlashAttention and GPU memory →</strong></a>
+      {% elsif page.lesson == 3 %}
+      <a class="lesson-page-link" rel="prev" href="{{ '/llm-foundations/attention-cost/' | relative_url }}"><span>Previous lesson</span><strong>← Why attention gets expensive</strong></a>
+      <a class="lesson-page-link" href="{{ '/llm-foundations/' | relative_url }}"><span>Return to the start</span><strong>Self-attention →</strong></a>
+      {% endif %}
+    </nav>
+  </main>
+  <footer class="lesson-footer wrap">
+    <span>LLM foundations · Bharat</span>
+    <a href="#page-title">Back to the lesson ↑</a>
+  </footer>
+</body>
+</html>
